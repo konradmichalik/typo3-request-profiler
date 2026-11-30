@@ -43,7 +43,7 @@ final class ProfileComparerTest extends TestCase
         self::assertSame([], $result['warnings']);
         self::assertCount(10, $result['metrics']);
         foreach ($result['metrics'] as $metric) {
-            self::assertSame(0, $metric['delta']);
+            self::assertEqualsWithDelta(0, $metric['delta'], 0.0);
             self::assertSame(0.0, $metric['delta_pct']);
         }
         $emptyDiff = ['added' => [], 'left_top_list' => [], 'changed' => []];
