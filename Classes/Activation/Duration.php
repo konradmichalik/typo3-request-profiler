@@ -50,12 +50,12 @@ final readonly class Duration
     public static function fromString(string $value): self
     {
         if (1 !== preg_match('/^(\d+)([smh]?)$/', trim($value), $matches)) {
-            throw new InvalidArgumentException('Invalid duration "'.$value.'". Use a plain second count or a suffix of s, m, or h (e.g. "15m").', 6415078150);
+            throw new InvalidArgumentException('Invalid duration "'.$value.'". Use a plain second count or a suffix of s, m, or h (e.g. "15m").', 1764700001);
         }
 
         // Reject by digit count before casting: an overflowing digit string would cast with a PHP warning.
         if (strlen(ltrim($matches[1], '0')) > strlen((string) self::MAX_SECONDS)) {
-            throw new InvalidArgumentException('Duration must be between 1 second and 7 days.', 2133962696);
+            throw new InvalidArgumentException('Duration must be between 1 second and 7 days.', 1764700002);
         }
 
         $amount = (int) $matches[1];
@@ -66,7 +66,7 @@ final readonly class Duration
         };
 
         if ($seconds <= 0 || $seconds > self::MAX_SECONDS) {
-            throw new InvalidArgumentException('Duration must be between 1 second and 7 days.', 2133962696);
+            throw new InvalidArgumentException('Duration must be between 1 second and 7 days.', 1764700003);
         }
 
         return new self($seconds);

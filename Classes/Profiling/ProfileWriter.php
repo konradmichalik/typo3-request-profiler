@@ -18,6 +18,7 @@ use KonradMichalik\Typo3RequestProfiler\Profiling\Section\{ProfileContext, Profi
 use Psr\Http\Message\{ResponseInterface, ServerRequestInterface};
 use Throwable;
 use Traversable;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -47,6 +48,7 @@ final readonly class ProfileWriter
      */
     public function __construct(
         private iterable $sections,
+        private readonly Context $context = new Context(),
     ) {}
 
     /**
@@ -76,7 +78,7 @@ final readonly class ProfileWriter
         $profile = [
             'schemaVersion' => self::SCHEMA_VERSION,
             'token' => $token,
-            'time' => date('c'),
+            'time' => date('c', $this->context->getAspect('date')->getDateTime()->getTimestamp()),
             'method' => $request->getMethod(),
             'url' => UrlSanitizer::maskQueryValues($request->getUri()),
             'status' => $response?->getStatusCode(),
@@ -199,7 +201,7 @@ final readonly class ProfileWriter
             return $files;
         }
 
-        $threshold = time() - $maxAge;
+        $threshold = $this->context->getAspect('date')->getDateTime()->getTimestamp() - $maxAge;
         $remaining = [];
         foreach ($files as $file) {
             if ((@filemtime($file) ?: 0) < $threshold) {
