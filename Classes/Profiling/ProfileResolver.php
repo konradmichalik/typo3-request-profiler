@@ -65,11 +65,11 @@ final readonly class ProfileResolver
         try {
             $decoded = json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
         } catch (JsonException) {
-            throw new InvalidArgumentException(sprintf('File "%s" is not valid JSON.', $file), 3626286599);
+            throw new InvalidArgumentException(sprintf('File "%s" is not valid JSON.', $file), 1764700007);
         }
 
         if (!is_array($decoded)) {
-            throw new InvalidArgumentException(sprintf('File "%s" is not a profile.', $file), 2340660918);
+            throw new InvalidArgumentException(sprintf('File "%s" is not a profile.', $file), 1764700008);
         }
 
         $profile = [];

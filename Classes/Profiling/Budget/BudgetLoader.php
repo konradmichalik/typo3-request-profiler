@@ -140,7 +140,7 @@ final readonly class BudgetLoader
     private function required(array $page, string $key, string $where): mixed
     {
         if (!array_key_exists($key, $page)) {
-            throw new InvalidArgumentException(sprintf('"%s" needs a "%s" object.', $where, $key), 1736210010);
+            throw new InvalidArgumentException(sprintf('"%s" needs a "%s" object.', $where, $key), 1764700005);
         }
 
         return $page[$key];
@@ -152,7 +152,7 @@ final readonly class BudgetLoader
     private function match(mixed $value, string $where): array
     {
         if (!is_array($value) || ([] !== $value && array_is_list($value))) {
-            throw new InvalidArgumentException(sprintf('"%s" needs a "match" object.', $where), 1736210010);
+            throw new InvalidArgumentException(sprintf('"%s" needs a "match" object.', $where), 1764700006);
         }
         if ([] === $value) {
             throw new InvalidArgumentException(sprintf('"%s.match" needs path or page_id.', $where), 1736210011);
