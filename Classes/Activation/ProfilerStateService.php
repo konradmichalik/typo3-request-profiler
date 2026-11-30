@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3RequestProfiler\Activation;
 
 use JsonException;
 use RuntimeException;
+use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
@@ -25,15 +26,16 @@ use function is_array;
 use function is_int;
 use function json_decode;
 use function json_encode;
-use function time;
 
 /**
  * ProfilerStateService.
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
-final class ProfilerStateService
+final readonly class ProfilerStateService
 {
+    public function __construct(private Context $context = new Context()) {}
+
     public static function filePath(): string
     {
         return Environment::getVarPath().'/log/profiler-activation-state.json';
@@ -48,11 +50,11 @@ final class ProfilerStateService
      */
     public function activate(Duration $duration): int
     {
-        $expiresAt = time() + $duration->seconds();
+        $expiresAt = $this->context->getAspect('date')->getDateTime()->getTimestamp() + $duration->seconds();
 
         $json = json_encode(['expiresAt' => $expiresAt], \JSON_THROW_ON_ERROR);
         if (!$this->writeAtomically(self::filePath(), $json)) {
-            throw new RuntimeException('Failed to write the profiler activation state file.', 8329651047);
+            throw new RuntimeException('Failed to write the profiler activation state file.', 1764700004);
         }
 
         return $expiresAt;
@@ -77,7 +79,7 @@ final class ProfilerStateService
     {
         $expiresAt = $this->readExpiry();
 
-        return null !== $expiresAt && $expiresAt > time();
+        return null !== $expiresAt && $expiresAt > $this->context->getAspect('date')->getDateTime()->getTimestamp();
     }
 
     private function readExpiry(): ?int
