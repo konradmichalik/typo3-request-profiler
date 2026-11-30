@@ -43,8 +43,8 @@ final class ProfileComparerTest extends TestCase
         self::assertSame([], $result['warnings']);
         self::assertCount(10, $result['metrics']);
         foreach ($result['metrics'] as $metric) {
-            self::assertEquals(0, $metric['delta']);
-            self::assertEquals(0.0, $metric['delta_pct']);
+            self::assertEqualsWithDelta(0, $metric['delta'], 0.0);
+            self::assertSame(0.0, $metric['delta_pct']);
         }
         $emptyDiff = ['added' => [], 'left_top_list' => [], 'changed' => []];
         self::assertSame($emptyDiff, $result['duplicate_queries']);
@@ -81,7 +81,7 @@ final class ProfileComparerTest extends TestCase
 
         self::assertSame($base, $metric['base']);
         self::assertSame($head, $metric['head']);
-        self::assertEquals($delta, $metric['delta']);
+        self::assertSame($delta, $metric['delta']);
         self::assertSame($pct, $metric['delta_pct']);
     }
 
