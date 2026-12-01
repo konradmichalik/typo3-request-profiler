@@ -32,7 +32,6 @@ use function is_array;
 class Configuration
 {
     final public const EXT_KEY = 'typo3_request_profiler';
-    final public const EXT_NAME = 'Typo3RequestProfiler';
 
     /**
      * Deployment-level switch: profiling is always active in the Development

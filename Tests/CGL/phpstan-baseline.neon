@@ -23,3 +23,16 @@ parameters:
 			identifier: ergebnis.noErrorSuppression
 			count: 2
 			path: ../Unit/Profiling/ProfileReaderTest.php
+
+		# State is built inside the test (mocks with expectations, a conf vars reset
+		# to a non-array) and cannot be expressed as a static attribute.
+		-
+			identifier: ttt.directGlobalState
+			count: 8
+			path: ../Unit/ConfigurationTest.php
+
+		# The singleton must be the collector instance the test asserts on.
+		-
+			identifier: ttt.directGlobalState
+			count: 1
+			path: ../Unit/Profiling/Instrumentation/ProfilingEventDispatcherTest.php

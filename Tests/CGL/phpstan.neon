@@ -2,6 +2,9 @@ includes:
 	- %rootDir%/../../konradmichalik/phpstan-typo3-preset/phpstan.neon.dist
 	- vendor/phpstan/phpstan-phpunit/extension.neon
 	- vendor/phpstan/phpstan-phpunit/rules.neon
+	- %rootDir%/../../shipmonk/dead-code-detector/rules.neon
+	- %rootDir%/../../konradmichalik/phpstan-typo3-dead-code/rules.neon
+	- ../../vendor/konradmichalik/ttt/extension.neon
 	- phpstan-baseline.neon
 
 parameters:
@@ -12,4 +15,5 @@ parameters:
 	paths:
 		- ../../Classes
 		- ../../Configuration
+		- ../../ext_localconf.php
 		- ../../Tests/Unit
