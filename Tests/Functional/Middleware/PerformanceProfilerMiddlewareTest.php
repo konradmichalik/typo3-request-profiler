@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Functional\Middleware;
 
+use KonradMichalik\Ttt\Attribute\WithEnvVar;
 use KonradMichalik\Typo3RequestProfiler\Activation\{Duration, ProfilerActivation, ProfilerStateService};
 use KonradMichalik\Typo3RequestProfiler\Middleware\PerformanceProfilerMiddleware;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Instrumentation\ProfilingEventDispatcher;
@@ -44,9 +45,6 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
 
     protected function tearDown(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER');
-        putenv('TYPO3_REQUEST_PROFILER_MIN_MS');
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS');
         (new ProfilerStateService())->deactivate();
         parent::tearDown();
     }
@@ -102,9 +100,9 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', '1')]
     public function stateFileActivationOutsideDevelopmentContextRecordsEventsWhenEventsFlagIsSet(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS=1');
         $requestId = new RequestId();
         $stateService = new ProfilerStateService();
         $stateService->activate(Duration::fromString('1m'));
@@ -138,9 +136,9 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_MIN_MS', '600000')]
     public function skipsProfilingWhenBelowMinimumDuration(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_MIN_MS=600000');
         $requestId = new RequestId();
         $middleware = new PerformanceProfilerMiddleware($requestId, new ProfileWriter([new TimingSection()]), $this->activation());
 
@@ -170,9 +168,9 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_MIN_MS', '600000')]
     public function headerTriggerBypassesTheMinimumDurationSampling(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_MIN_MS=600000');
         $requestId = new RequestId();
         $middleware = new PerformanceProfilerMiddleware($requestId, new ProfileWriter([new TimingSection()]), $this->activation());
         $request = (new ServerRequest('https://example.com/', 'GET'))->withHeader('Typo3-Profiler', '1');
@@ -226,9 +224,9 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_MIN_MS', '600000')]
     public function handlerExceptionBypassesTheMinimumDurationSampling(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_MIN_MS=600000');
         $requestId = new RequestId();
         $middleware = new PerformanceProfilerMiddleware($requestId, new ProfileWriter([new TimingSection()]), $this->activation());
 

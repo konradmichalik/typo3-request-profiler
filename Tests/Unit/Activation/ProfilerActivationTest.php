@@ -13,7 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Unit\Activation;
 
-use KonradMichalik\Ttt\Attribute\{InApplicationContext, WithEnvironment};
+use KonradMichalik\Ttt\Attribute\{InApplicationContext, WithEnvVar, WithEnvironment};
 use KonradMichalik\Typo3RequestProfiler\Activation\{ProfilerActivation, ProfilerStateService};
 use PHPUnit\Framework\Attributes\{DataProvider, Test};
 use PHPUnit\Framework\MockObject\MockObject;
@@ -33,6 +33,9 @@ use function str_repeat;
 final class ProfilerActivationTest extends TestCase
 {
     private const SECRET_ENV_VAR = 'TYPO3_REQUEST_PROFILER_SECRET';
+    private const MINIMUM_LENGTH_SECRET = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    private const VALID_SECRET = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+    private const WEAK_SECRET = 'weak-secret-value';
 
     private LogManager&MockObject $logManager;
 
@@ -43,68 +46,60 @@ final class ProfilerActivationTest extends TestCase
 
     protected function tearDown(): void
     {
-        putenv(self::SECRET_ENV_VAR);
         GeneralUtility::purgeInstances();
     }
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar(self::SECRET_ENV_VAR, self::MINIMUM_LENGTH_SECRET)]
     public function headerTriggerIsActiveWithASecretOfExactlyTheMinimumLength(): void
     {
-        $secret = str_repeat('a', 32);
-        putenv(self::SECRET_ENV_VAR.'='.$secret);
-
-        self::assertTrue($this->subject()->isHeaderTriggered($this->request($secret)));
+        self::assertTrue($this->subject()->isHeaderTriggered($this->request(self::MINIMUM_LENGTH_SECRET)));
     }
 
     #[Test]
     #[InApplicationContext('Production')]
     #[DataProvider('tooShortSecretLengthProvider')]
-    public function headerTriggerIsInactiveWithASecretBelowTheMinimumLength(int $length): void
+    public function headerTriggerIsInactiveWithASecretBelowTheMinimumLength(WithEnvVar $secretVar): void
     {
-        $secret = str_repeat('a', $length);
-        putenv(self::SECRET_ENV_VAR.'='.$secret);
         $this->expectLogManagerReturning($this->createMock(Logger::class));
 
-        self::assertFalse($this->subject()->isHeaderTriggered($this->request($secret)));
+        self::assertFalse($this->subject()->isHeaderTriggered($this->request($secretVar->value)));
     }
 
     /**
-     * @return iterable<string, array{int}>
+     * @return iterable<string, array{WithEnvVar}>
      */
     public static function tooShortSecretLengthProvider(): iterable
     {
-        yield 'one character' => [1];
-        yield 'eighteen characters' => [18];
-        yield 'one below the minimum' => [31];
+        yield 'one character' => [new WithEnvVar(self::SECRET_ENV_VAR, str_repeat('a', 1))];
+        yield 'eighteen characters' => [new WithEnvVar(self::SECRET_ENV_VAR, str_repeat('a', 18))];
+        yield 'one below the minimum' => [new WithEnvVar(self::SECRET_ENV_VAR, str_repeat('a', 31))];
     }
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar(self::SECRET_ENV_VAR, self::WEAK_SECRET)]
     public function weakSecretWarningNamesTheRequirementButNeverTheSecret(): void
     {
-        $secret = 'weak-secret-value';
-        putenv(self::SECRET_ENV_VAR.'='.$secret);
-
         $logger = $this->createMock(Logger::class);
         $logger->expects(self::once())
             ->method('warning')
             ->with(self::logicalAnd(
                 self::stringContains(self::SECRET_ENV_VAR),
                 self::stringContains('32'),
-                self::logicalNot(self::stringContains($secret)),
+                self::logicalNot(self::stringContains(self::WEAK_SECRET)),
             ));
         $this->expectLogManagerReturning($logger);
 
-        $this->subject()->isHeaderTriggered($this->request($secret));
+        $this->subject()->isHeaderTriggered($this->request(self::WEAK_SECRET));
     }
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar(self::SECRET_ENV_VAR, 'short')]
     public function weakSecretWarningIsLoggedOnlyOncePerInstance(): void
     {
-        putenv(self::SECRET_ENV_VAR.'=short');
-
         $logger = $this->createMock(Logger::class);
         $logger->expects(self::once())->method('warning');
         $this->expectLogManagerReturning($logger);
@@ -116,10 +111,9 @@ final class ProfilerActivationTest extends TestCase
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar(self::SECRET_ENV_VAR, 'short')]
     public function noWarningIsLoggedWithoutAHeader(): void
     {
-        putenv(self::SECRET_ENV_VAR.'=short');
-
         $logger = $this->createMock(Logger::class);
         $logger->expects(self::never())->method('warning');
         $this->expectLogManagerReturning($logger);
@@ -129,6 +123,7 @@ final class ProfilerActivationTest extends TestCase
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar(self::SECRET_ENV_VAR, null)]
     public function noWarningIsLoggedForAnUnsetSecret(): void
     {
         $logger = $this->createMock(Logger::class);
@@ -140,24 +135,21 @@ final class ProfilerActivationTest extends TestCase
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar(self::SECRET_ENV_VAR, self::VALID_SECRET)]
     public function noWarningIsLoggedForAValidSecret(): void
     {
-        $secret = str_repeat('b', 40);
-        putenv(self::SECRET_ENV_VAR.'='.$secret);
-
         $logger = $this->createMock(Logger::class);
         $logger->expects(self::never())->method('warning');
         $this->expectLogManagerReturning($logger);
 
-        $this->subject()->isHeaderTriggered($this->request($secret));
+        $this->subject()->isHeaderTriggered($this->request(self::VALID_SECRET));
     }
 
     #[Test]
     #[InApplicationContext('Development')]
+    #[WithEnvVar(self::SECRET_ENV_VAR, 'short')]
     public function developmentIgnoresTheSecretAndNeverWarns(): void
     {
-        putenv(self::SECRET_ENV_VAR.'=short');
-
         $logger = $this->createMock(Logger::class);
         $logger->expects(self::never())->method('warning');
         $this->expectLogManagerReturning($logger);

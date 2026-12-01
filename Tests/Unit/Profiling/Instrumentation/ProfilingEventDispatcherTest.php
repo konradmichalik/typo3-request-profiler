@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Unit\Profiling\Instrumentation;
 
+use KonradMichalik\Ttt\Attribute\WithEnvVar;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Collector\EventCollector;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Instrumentation\ProfilingEventDispatcher;
 use PHPUnit\Framework\Attributes\Test;
@@ -40,16 +41,14 @@ final class ProfilingEventDispatcherTest extends BaseTestCase
     protected function tearDown(): void
     {
         GeneralUtility::purgeInstances();
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS');
-        putenv('TYPO3_REQUEST_PROFILER_FORCE');
         parent::tearDown();
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', '1')]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_FORCE', null)]
     public function recordsEventsWithEventsFlagAloneWithoutForce(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS=1');
-        putenv('TYPO3_REQUEST_PROFILER_FORCE');
         $event = new stdClass();
 
         $result = (new ProfilingEventDispatcher($this->innerReturning($event)))->dispatch($event);
@@ -59,9 +58,9 @@ final class ProfilingEventDispatcherTest extends BaseTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', null)]
     public function passesThroughWithoutRecordingWhenFlagIsOff(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS');
         $event = new stdClass();
 
         $result = (new ProfilingEventDispatcher($this->innerReturning($event)))->dispatch($event);

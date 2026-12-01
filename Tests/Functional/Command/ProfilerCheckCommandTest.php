@@ -13,6 +13,8 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Functional\Command;
 
+use KonradMichalik\Ttt\Attribute\WithEnvVar;
+use KonradMichalik\Ttt\Traits\EnvVarSandbox;
 use KonradMichalik\Typo3RequestProfiler\Command\ProfilerCheckCommand;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Budget\{BudgetEvaluator, BudgetLoader};
 use KonradMichalik\Typo3RequestProfiler\Profiling\ProfileWriter;
@@ -31,17 +33,13 @@ use function dirname;
  */
 final class ProfilerCheckCommandTest extends FunctionalTestCase
 {
+    use EnvVarSandbox;
+
     protected bool $initializeDatabase = false;
 
     // The registration test asserts on the compiled DI container, which only
     // knows this extension's services once it is loaded as a package.
     protected array $testExtensionsToLoad = ['typo3_request_profiler'];
-
-    protected function tearDown(): void
-    {
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS');
-        parent::tearDown();
-    }
 
     #[Test]
     public function isRegisteredWithTheConsoleCommandRegistry(): void
@@ -139,9 +137,9 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_BUDGETS', '/does/not/exist.json')]
     public function exitsTwoWhenTheBudgetFileIsMissing(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS=/does/not/exist.json');
         $this->writeProfile('okaytoken', $this->profile());
 
         $tester = $this->tester();
@@ -151,10 +149,9 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_BUDGETS', null)]
     public function reportsNoBudgetsAndExitsZeroWithoutTheVariable(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS');
-
         $tester = $this->tester();
 
         self::assertSame(0, $tester->execute(['profiles' => ['doesnotexist']]));
@@ -210,10 +207,9 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_BUDGETS', null)]
     public function jsonOutputWithoutBudgetsIsAnEmptyReport(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS');
-
         $tester = $this->tester();
         $exitCode = $tester->execute(['profiles' => ['x'], '--format' => 'json']);
 
@@ -241,7 +237,7 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
         $file = dirname(ProfileWriter::defaultDirectory()).'/budgets.json';
         GeneralUtility::mkdir_deep(dirname($file));
         file_put_contents($file, json_encode((object) $budgets, \JSON_THROW_ON_ERROR));
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS='.$file);
+        $this->setEnvVar('TYPO3_REQUEST_PROFILER_BUDGETS', $file);
     }
 
     /**

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Functional\Activation;
 
+use KonradMichalik\Ttt\Attribute\WithEnvVar;
 use KonradMichalik\Typo3RequestProfiler\Activation\{ActivationMode, Duration, ProfilerActivation, ProfilerStateService};
 use KonradMichalik\Typo3RequestProfiler\Tests\Functional\DevelopmentContextTrait;
 use PHPUnit\Framework\Attributes\Test;
@@ -30,6 +31,8 @@ final class ProfilerActivationTest extends FunctionalTestCase
 {
     use DevelopmentContextTrait;
 
+    private const SECRET = 's3cr3t-token-value-0123456789abcdef';
+
     protected bool $initializeDatabase = false;
 
     private ProfilerStateService $stateService;
@@ -45,8 +48,6 @@ final class ProfilerActivationTest extends FunctionalTestCase
 
     protected function tearDown(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER');
-        putenv('TYPO3_REQUEST_PROFILER_SECRET');
         $this->stateService->deactivate();
         parent::tearDown();
     }
@@ -75,19 +76,18 @@ final class ProfilerActivationTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER', '0')]
     public function decideReturnsNoneWhenKillSwitchIsSetEvenWithStateFileActive(): void
     {
         $this->stateService->activate(Duration::fromString('1m'));
-        putenv('TYPO3_REQUEST_PROFILER=0');
 
         self::assertSame(ActivationMode::None, $this->subject->decide($this->request()));
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER', '0')]
     public function decideReturnsNoneWhenKillSwitchIsSetEvenInDevelopment(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER=0');
-
         $this->inDevelopmentContext(function (): void {
             self::assertSame(ActivationMode::None, $this->subject->decide($this->request()));
         });
@@ -110,37 +110,34 @@ final class ProfilerActivationTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_SECRET', self::SECRET)]
     public function decideReturnsHeaderOutsideDevelopmentWhenTokenMatchesTheConfiguredSecret(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_SECRET=s3cr3t-token-value-0123456789abcdef');
-
         self::assertSame(
             ActivationMode::Header,
-            $this->subject->decide($this->request('s3cr3t-token-value-0123456789abcdef')),
+            $this->subject->decide($this->request(self::SECRET)),
         );
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_SECRET', self::SECRET)]
     public function decideReturnsNoneOutsideDevelopmentWhenTokenDoesNotMatchTheConfiguredSecret(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_SECRET=s3cr3t-token-value-0123456789abcdef');
-
         self::assertSame(ActivationMode::None, $this->subject->decide($this->request('wrong-token')));
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_SECRET', self::SECRET)]
     public function decidePrefersContextOverHeaderTrigger(): void
     {
         // decide()'s own header fallback never actually wins in Development
         // (Context already covers it) — isHeaderTriggered() below is the
         // separate, always-checked signal the middleware uses for the
         // response's correlation header regardless of which mode "won" here.
-        putenv('TYPO3_REQUEST_PROFILER_SECRET=s3cr3t-token-value-0123456789abcdef');
-
         $this->inDevelopmentContext(function (): void {
             self::assertSame(
                 ActivationMode::Context,
-                $this->subject->decide($this->request('s3cr3t-token-value-0123456789abcdef')),
+                $this->subject->decide($this->request(self::SECRET)),
             );
         });
     }
@@ -176,28 +173,25 @@ final class ProfilerActivationTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_SECRET', self::SECRET)]
     public function isHeaderTriggeredIsTrueOutsideDevelopmentWhenTokenMatchesTheSecret(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_SECRET=s3cr3t-token-value-0123456789abcdef');
-
-        self::assertTrue($this->subject->isHeaderTriggered($this->request('s3cr3t-token-value-0123456789abcdef')));
+        self::assertTrue($this->subject->isHeaderTriggered($this->request(self::SECRET)));
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_SECRET', self::SECRET)]
     public function isHeaderTriggeredIsFalseOutsideDevelopmentWhenTokenDoesNotMatch(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_SECRET=s3cr3t-token-value-0123456789abcdef');
-
         self::assertFalse($this->subject->isHeaderTriggered($this->request('wrong-token')));
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_SECRET', self::SECRET)]
     public function isHeaderTriggeredStaysTrueEvenWhenContextAlreadyActivatedProfiling(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_SECRET=s3cr3t-token-value-0123456789abcdef');
-
         $this->inDevelopmentContext(function (): void {
-            self::assertTrue($this->subject->isHeaderTriggered($this->request('s3cr3t-token-value-0123456789abcdef')));
+            self::assertTrue($this->subject->isHeaderTriggered($this->request(self::SECRET)));
         });
     }
 

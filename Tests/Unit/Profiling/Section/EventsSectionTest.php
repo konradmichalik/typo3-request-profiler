@@ -13,11 +13,11 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Unit\Profiling\Section;
 
-use KonradMichalik\Ttt\Attribute\WithSingleton;
+use KonradMichalik\Ttt\Attribute\{WithEnvVar, WithSingleton};
 use KonradMichalik\Ttt\Http\Requests;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Collector\EventCollector;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Section\{EventsSection, ProfileContext};
-use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\Attributes\{DataProvider, Test};
 use PHPUnit\Framework\TestCase;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -37,11 +37,6 @@ final class EventsSectionTest extends TestCase
         $this->subject = new EventsSection();
     }
 
-    protected function tearDown(): void
-    {
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS');
-    }
-
     #[Test]
     public function isNamedEventsWithLowestPriority(): void
     {
@@ -50,16 +45,20 @@ final class EventsSectionTest extends TestCase
     }
 
     #[Test]
-    public function isDisabledByDefaultAndEnabledViaEnvironmentFlag(): void
+    #[DataProvider('eventsFlagProvider')]
+    public function isDisabledByDefaultAndEnabledViaEnvironmentFlag(WithEnvVar $envVar, bool $expected): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS');
-        self::assertFalse($this->subject->isEnabled());
+        self::assertSame($expected, $this->subject->isEnabled());
+    }
 
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS=0');
-        self::assertFalse($this->subject->isEnabled());
-
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS=1');
-        self::assertTrue($this->subject->isEnabled());
+    /**
+     * @return iterable<string, array{WithEnvVar, bool}>
+     */
+    public static function eventsFlagProvider(): iterable
+    {
+        yield 'unset' => [new WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', null), false];
+        yield 'zero' => [new WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', '0'), false];
+        yield 'one' => [new WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', '1'), true];
     }
 
     #[Test]
