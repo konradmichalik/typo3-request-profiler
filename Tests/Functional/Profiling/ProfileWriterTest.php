@@ -346,6 +346,18 @@ final class ProfileWriterTest extends FunctionalTestCase
         self::assertArrayHasKey('timing', $this->readProfile('tok_iter'));
     }
 
+    #[Test]
+    public function writeStoresTheProfileOnASingleLine(): void
+    {
+        $this->subject->write(new ServerRequest('https://example.com/', 'GET'), new Response(), 'tok_line', 1.0, ActivationMode::Context);
+
+        $contents = (string) file_get_contents(Environment::getVarPath().'/log/profiles/tok_line.json');
+
+        self::assertNotSame('', $contents);
+        self::assertStringNotContainsString("\n", rtrim($contents));
+        self::assertArrayHasKey('timing', $this->readProfile('tok_line'));
+    }
+
     /**
      * @return array<string, mixed>
      */

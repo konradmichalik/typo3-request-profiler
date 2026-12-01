@@ -101,7 +101,7 @@ final readonly class ProfileWriter
             }
         }
 
-        $json = json_encode($profile, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
+        $json = json_encode($profile, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
         if (false !== $json) {
             $this->writeAtomically($directory.'/'.$token.'.json', $json);
         }
