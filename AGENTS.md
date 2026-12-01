@@ -58,6 +58,8 @@ CI runs PHPUnit through a reusable workflow on PHP 8.2 to 8.6, TYPO3 13.4 and 14
 - Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) and the `ttt.directGlobalState` rule from `konradmichalik/ttt` run as part of `composer cgl sca`. Mark public API, such as `ProfileContext` for custom sections, with `@api`
 - Rector, composer-dependency-analyser, composer-normalize, EditorConfig
 - Add tests for every change and keep the suite green
+- Read the current time from the TYPO3 date aspect (`$this->context->getAspect('date')->getDateTime()->getTimestamp()`). `ProfilerStateService` and `ProfileWriter` take `Context $context = new Context()` as last constructor argument, so direct instantiation keeps working. `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt
+- Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
 
 ## Git workflow
 
