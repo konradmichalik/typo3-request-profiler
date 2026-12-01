@@ -1,6 +1,6 @@
 # Profile Format
 
-Each request produces one JSON file at `var/log/profiles/{request_id}.json`:
+Each request produces one JSON file at `var/log/profiles/{request_id}.json`, written on a single line. Pipe it through `jq .` to read it. The example below is formatted for readability:
 
 ```json
 {
