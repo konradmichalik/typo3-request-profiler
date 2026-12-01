@@ -19,6 +19,8 @@ use Throwable;
 /**
  * ProfileContext.
  *
+ * @api
+ *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
 final readonly class ProfileContext

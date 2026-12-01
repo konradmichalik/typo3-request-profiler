@@ -21,27 +21,15 @@ use Symfony\Contracts\HttpClient\{HttpClientInterface, ResponseInterface, Respon
  *
  * @author Konrad Michalik <hej@konradmichalik.dev>
  */
-final class StubHttpClient implements HttpClientInterface
+final readonly class StubHttpClient implements HttpClientInterface
 {
-    /**
-     * @var list<array{string, string}>
-     */
-    public array $calls = [];
-
-    /**
-     * @var array<array-key, mixed>
-     */
-    public array $options = [];
-
-    public function __construct(private readonly ?ResponseInterface $response = null) {}
+    public function __construct(private ?ResponseInterface $response = null) {}
 
     /**
      * @param array<array-key, mixed> $options
      */
     public function request(string $method, string $url, array $options = []): ResponseInterface
     {
-        $this->calls[] = [$method, $url];
-
         return $this->response ?? new StubResponse();
     }
 
@@ -57,9 +45,6 @@ final class StubHttpClient implements HttpClientInterface
      */
     public function withOptions(array $options): static
     {
-        $clone = clone $this;
-        $clone->options = $options;
-
-        return $clone;
+        return clone $this;
     }
 }

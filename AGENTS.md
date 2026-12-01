@@ -55,6 +55,7 @@ CI runs PHPUnit through a reusable workflow on PHP 8.2 to 8.6, TYPO3 13.4 and 14
 
 - PHP CS Fixer with `konradmichalik/php-cs-fixer-preset`
 - PHPStan with a baseline in `Tests/CGL/phpstan-baseline.neon`
+- Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) and the `ttt.directGlobalState` rule from `konradmichalik/ttt` run as part of `composer cgl sca`. Mark public API, such as `ProfileContext` for custom sections, with `@api`
 - Rector, composer-dependency-analyser, composer-normalize, EditorConfig
 - Add tests for every change and keep the suite green
 
