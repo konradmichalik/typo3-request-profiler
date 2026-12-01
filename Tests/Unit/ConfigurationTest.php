@@ -14,7 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Unit;
 
 use Closure;
-use KonradMichalik\Ttt\Attribute\{InApplicationContext, WithEnvironment};
+use KonradMichalik\Ttt\Attribute\{InApplicationContext, WithEnvVar, WithEnvironment};
 use KonradMichalik\Typo3RequestProfiler\Configuration;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Instrumentation\Doctrine\ProfilingDriverMiddleware;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Instrumentation\Http\ProfilingHttpMiddleware;
@@ -52,60 +52,53 @@ final class ConfigurationTest extends TestCase
     protected function tearDown(): void
     {
         $GLOBALS['TYPO3_CONF_VARS'] = $this->backup;
-        putenv('TYPO3_REQUEST_PROFILER_FORCE');
-        putenv('TYPO3_REQUEST_PROFILER_TEST_FLAG');
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS');
         GeneralUtility::purgeInstances();
     }
 
     #[Test]
     #[DataProvider('envFlagProvider')]
-    public function isEnvFlagEnabledTreatsAnyNonEmptyNonZeroValueAsEnabled(string|false $value, bool $expected): void
+    public function isEnvFlagEnabledTreatsAnyNonEmptyNonZeroValueAsEnabled(WithEnvVar $envVar, bool $expected): void
     {
-        if (false === $value) {
-            putenv('TYPO3_REQUEST_PROFILER_TEST_FLAG');
-        } else {
-            putenv('TYPO3_REQUEST_PROFILER_TEST_FLAG='.$value);
-        }
-
         self::assertSame($expected, Configuration::isEnvFlagEnabled('TYPO3_REQUEST_PROFILER_TEST_FLAG'));
     }
 
     /**
-     * @return iterable<string, array{string|false, bool}>
+     * @return iterable<string, array{WithEnvVar, bool}>
      */
     public static function envFlagProvider(): iterable
     {
-        yield 'unset' => [false, false];
-        yield 'zero' => ['0', false];
-        yield 'empty' => ['', false];
-        yield 'one' => ['1', true];
-        yield 'truthy' => ['yes', true];
+        yield 'unset' => [new WithEnvVar('TYPO3_REQUEST_PROFILER_TEST_FLAG', null), false];
+        yield 'zero' => [new WithEnvVar('TYPO3_REQUEST_PROFILER_TEST_FLAG', '0'), false];
+        yield 'empty' => [new WithEnvVar('TYPO3_REQUEST_PROFILER_TEST_FLAG', ''), false];
+        yield 'one' => [new WithEnvVar('TYPO3_REQUEST_PROFILER_TEST_FLAG', '1'), true];
+        yield 'truthy' => [new WithEnvVar('TYPO3_REQUEST_PROFILER_TEST_FLAG', 'yes'), true];
     }
 
     #[Test]
-    public function budgetsFileIsNullWhenTheVariableIsUnsetOrEmpty(): void
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_BUDGETS', null)]
+    public function budgetsFileIsNullWhenTheVariableIsUnset(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS');
-        self::assertNull(Configuration::budgetsFile());
-
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS=');
         self::assertNull(Configuration::budgetsFile());
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_BUDGETS', '')]
+    public function budgetsFileIsNullWhenTheVariableIsEmpty(): void
+    {
+        self::assertNull(Configuration::budgetsFile());
+    }
+
+    #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_BUDGETS', '/etc/ci/budgets.json')]
     public function budgetsFileKeepsAnAbsolutePath(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS=/etc/ci/budgets.json');
-
         self::assertSame('/etc/ci/budgets.json', Configuration::budgetsFile());
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_BUDGETS', 'config/profiler-budgets.json')]
     public function budgetsFileResolvesARelativePathAgainstTheProjectPath(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_BUDGETS=config/profiler-budgets.json');
-
         self::assertSame(Environment::getProjectPath().'/config/profiler-budgets.json', Configuration::budgetsFile());
     }
 
@@ -125,28 +118,25 @@ final class ConfigurationTest extends TestCase
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_FORCE', '1')]
     public function isProfilingActiveIsTrueOutsideDevelopmentWhenForced(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_FORCE=1');
-
         self::assertTrue(Configuration::isProfilingActive());
     }
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_FORCE', 'true')]
     public function isProfilingActiveIsFalseOutsideDevelopmentWhenForceIsNotExactlyOne(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_FORCE=true');
-
         self::assertFalse(Configuration::isProfilingActive());
     }
 
     #[Test]
     #[InApplicationContext('Development')]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_FORCE', '1')]
     public function warnIfForcedOutsideDevelopmentDoesNothingInDevelopmentContext(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_FORCE=1');
-
         $logger = $this->createMock(Logger::class);
         $logger->expects(self::never())->method('warning');
         GeneralUtility::setSingletonInstance(LogManager::class, $this->logManagerReturning($logger));
@@ -167,10 +157,9 @@ final class ConfigurationTest extends TestCase
 
     #[Test]
     #[InApplicationContext('Production')]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_FORCE', '1')]
     public function warnIfForcedOutsideDevelopmentLogsWarningWhenForcedInProduction(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_FORCE=1');
-
         $logger = $this->createMock(Logger::class);
         $logger->expects(self::once())
             ->method('warning')

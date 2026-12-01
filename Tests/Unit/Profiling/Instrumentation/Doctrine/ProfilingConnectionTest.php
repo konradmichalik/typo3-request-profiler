@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Unit\Profiling\Instrumentation\Doctrine;
 
 use Doctrine\DBAL\Driver\{Connection, Result, Statement};
+use KonradMichalik\Ttt\Attribute\WithEnvVar;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Collector\QueryCollector;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Instrumentation\Doctrine\{ProfilingConnection, ProfilingStatement, QueryOrigin};
 use PHPUnit\Framework\Attributes\Test;
@@ -41,7 +42,6 @@ final class ProfilingConnectionTest extends TestCase
 
     protected function tearDown(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_TRACE');
         QueryOrigin::reset();
     }
 
@@ -88,9 +88,9 @@ final class ProfilingConnectionTest extends TestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_TRACE', '1')]
     public function capturesCallSiteOriginWhenTracingEnabled(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_TRACE=1');
         $this->wrapped->method('query')->willReturn($this->createMock(Result::class));
 
         $this->subject->query('SELECT 1');

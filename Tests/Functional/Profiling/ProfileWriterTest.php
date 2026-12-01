@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3RequestProfiler\Tests\Functional\Profiling;
 
 use ArrayIterator;
 use KonradMichalik\Ttt\Assertion\JsonAssertions;
+use KonradMichalik\Ttt\Attribute\WithEnvVar;
 use KonradMichalik\Typo3RequestProfiler\Activation\ActivationMode;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Collector\{EventCollector, HttpCollector, LogCollector, QueryCollector};
 use KonradMichalik\Typo3RequestProfiler\Profiling\ProfileWriter;
@@ -254,15 +255,11 @@ final class ProfileWriterTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_KEEP', '3')]
     public function pruneRetainsOnlyTheConfiguredNumberOfProfiles(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_KEEP=3');
-        try {
-            for ($i = 1; $i <= 5; ++$i) {
-                $this->subject->write(new ServerRequest('https://example.com/', 'GET'), new Response(), 'keep_'.$i, 1.0, ActivationMode::Context);
-            }
-        } finally {
-            putenv('TYPO3_REQUEST_PROFILER_KEEP');
+        for ($i = 1; $i <= 5; ++$i) {
+            $this->subject->write(new ServerRequest('https://example.com/', 'GET'), new Response(), 'keep_'.$i, 1.0, ActivationMode::Context);
         }
 
         $files = glob(Environment::getVarPath().'/log/profiles/*.json') ?: [];
@@ -270,6 +267,7 @@ final class ProfileWriterTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_MAX_AGE_S', '60')]
     public function pruneRemovesProfilesOlderThanTheConfiguredMaxAge(): void
     {
         $directory = Environment::getVarPath().'/log/profiles';
@@ -278,21 +276,14 @@ final class ProfileWriterTest extends FunctionalTestCase
         file_put_contents($staleFile, '{}');
         touch($staleFile, time() - 3600);
 
-        $previousMaxAge = getenv('TYPO3_REQUEST_PROFILER_MAX_AGE_S');
-        putenv('TYPO3_REQUEST_PROFILER_MAX_AGE_S=60');
-        try {
-            $this->subject->write(new ServerRequest('https://example.com/', 'GET'), new Response(), 'fresh', 1.0, ActivationMode::Context);
-        } finally {
-            false === $previousMaxAge
-                ? putenv('TYPO3_REQUEST_PROFILER_MAX_AGE_S')
-                : putenv('TYPO3_REQUEST_PROFILER_MAX_AGE_S='.$previousMaxAge);
-        }
+        $this->subject->write(new ServerRequest('https://example.com/', 'GET'), new Response(), 'fresh', 1.0, ActivationMode::Context);
 
         self::assertFileDoesNotExist($staleFile);
         self::assertFileExists($directory.'/fresh.json');
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_MAX_AGE_S', null)]
     public function pruneKeepsProfilesWhenMaxAgeIsNotConfigured(): void
     {
         $directory = Environment::getVarPath().'/log/profiles';
@@ -301,15 +292,7 @@ final class ProfileWriterTest extends FunctionalTestCase
         file_put_contents($oldFile, '{}');
         touch($oldFile, time() - 3600);
 
-        $previousMaxAge = getenv('TYPO3_REQUEST_PROFILER_MAX_AGE_S');
-        putenv('TYPO3_REQUEST_PROFILER_MAX_AGE_S');
-        try {
-            $this->subject->write(new ServerRequest('https://example.com/', 'GET'), new Response(), 'fresh2', 1.0, ActivationMode::Context);
-        } finally {
-            false === $previousMaxAge
-                ? putenv('TYPO3_REQUEST_PROFILER_MAX_AGE_S')
-                : putenv('TYPO3_REQUEST_PROFILER_MAX_AGE_S='.$previousMaxAge);
-        }
+        $this->subject->write(new ServerRequest('https://example.com/', 'GET'), new Response(), 'fresh2', 1.0, ActivationMode::Context);
 
         self::assertFileExists($oldFile);
     }

@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3RequestProfiler\Tests\Functional\Profiling\Instrumentation;
 
+use KonradMichalik\Ttt\Attribute\WithEnvVar;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Collector\EventCollector;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Instrumentation\ProfilingEventDispatcher;
 use KonradMichalik\Typo3RequestProfiler\Tests\Functional\DevelopmentContextTrait;
@@ -45,15 +46,13 @@ final class ProfilingEventDispatcherTest extends FunctionalTestCase
     protected function tearDown(): void
     {
         GeneralUtility::purgeInstances();
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS');
-        putenv('TYPO3_REQUEST_PROFILER_FORCE');
         parent::tearDown();
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', '1')]
     public function recordsTimingAndDelegatesWhenEnabled(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS=1');
         $event = new stdClass();
         $inner = $this->innerReturning($event);
 
@@ -67,9 +66,9 @@ final class ProfilingEventDispatcherTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', '0')]
     public function passesThroughWithoutRecordingWhenFlagDisabled(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS=0');
         $event = new stdClass();
         $inner = $this->innerReturning($event);
 
@@ -83,10 +82,10 @@ final class ProfilingEventDispatcherTest extends FunctionalTestCase
     }
 
     #[Test]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_EVENTS', '1')]
+    #[WithEnvVar('TYPO3_REQUEST_PROFILER_FORCE', null)]
     public function recordsOutsideDevelopmentWithEventsFlagAlone(): void
     {
-        putenv('TYPO3_REQUEST_PROFILER_EVENTS=1');
-        putenv('TYPO3_REQUEST_PROFILER_FORCE');
         $event = new stdClass();
         $inner = $this->innerReturning($event);
 

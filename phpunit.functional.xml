@@ -15,6 +15,9 @@
         <env name="typo3DatabaseUsername" value="root" />
         <env name="typo3DatabasePassword" value="root" />
     </php>
+    <extensions>
+        <bootstrap class="KonradMichalik\Ttt\TttExtension"/>
+    </extensions>
     <testsuites>
         <testsuite name="Functional">
             <directory>Tests/Functional</directory>
