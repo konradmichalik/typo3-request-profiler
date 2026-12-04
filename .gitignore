@@ -3,8 +3,10 @@
 .ddev/.env
 .idea/
 config/
+Documentation-GENERATED-temp/
 node_modules/
 public/
 !Resources/Public/
+tailor-version-artefact/
 var/
 vendor/
