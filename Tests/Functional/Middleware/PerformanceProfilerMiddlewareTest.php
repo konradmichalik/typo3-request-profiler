@@ -300,7 +300,7 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
 
             public function collect(ProfileContext $context): ?array
             {
-                throw new RuntimeException('boom');
+                throw new RuntimeException('boom', 1764849600);
             }
         };
     }
@@ -320,7 +320,7 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
         return new class implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
-                throw new RuntimeException('handler exploded');
+                throw new RuntimeException('handler exploded', 1764849601);
             }
         };
     }

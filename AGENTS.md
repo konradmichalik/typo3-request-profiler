@@ -8,8 +8,7 @@ Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler
 
 - Extension key: `typo3_request_profiler`
 - Namespace: `KonradMichalik\Typo3RequestProfiler\`
-- PHP: `~8.2 || ~8.3 || ~8.4 || ~8.5 || ~8.6`
-- TYPO3: `^13.4 || ^14.0`
+- Supported PHP and TYPO3 versions: `require` in `composer.json`
 
 ## Structure
 
@@ -24,18 +23,20 @@ Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler
 - `docs/`: `activation.md`, `configuration.md`, `profile-format.md`, `compare.md`, `budgets.md`
 - `Tests/Unit/`, `Tests/Functional/`: PHPUnit tests
 - `Tests/Acceptance/Fixtures/`: fixtures, including a sitepackage with a deliberate N+1 demo page
+- `.ddev/`: managed by the DDEV add-on `konradmichalik/ddev-typo3-multi-version-extension`, never edited by hand. `config.yaml` is the project's own (pcov, profiler environment)
 - `Tests/CGL/`: isolated Composer project with the code style and analysis tooling. Its `composer.lock` is committed and updated by Renovate, so tool releases only reach CI through a Renovate PR
 
 ## Development commands
 
 ```bash
-composer install
-
-composer cgl install           # install the CGL tooling
-composer cgl lint              # PHP CS Fixer, composer-normalize, EditorConfig
-composer cgl fix               # auto-fix
-composer cgl sca               # PHPStan
-composer cgl migration         # Rector
+ddev start
+ddev composer install
+ddev composer cgl lint         # Composer, EditorConfig, language files, PHP CS Fixer
+ddev composer cgl fix          # auto-fix
+ddev composer cgl sca          # PHPStan
+ddev composer cgl migration    # Rector
+ddev composer cgl analyze      # missing and unused Composer dependencies
+ddev install all               # TYPO3 instances for every supported major
 ```
 
 Multi-version TYPO3 setup (13 and 14) runs in [DDEV](https://ddev.readthedocs.io/en/stable/) via the `konradmichalik/ddev-typo3-multi-version-extension` add-on, see `CONTRIBUTING.md`.
@@ -43,27 +44,31 @@ Multi-version TYPO3 setup (13 and 14) runs in [DDEV](https://ddev.readthedocs.io
 ## Testing
 
 ```bash
-composer test                  # unit and functional
-composer test:unit             # PHPUnit, no coverage
-ddev exec "composer test:functional"   # functional tests need a database
-composer test:coverage         # merged unit and functional coverage (Xdebug)
+ddev composer test             # unit and functional, no coverage
+ddev composer test:unit
+ddev composer test:functional
+ddev composer test:coverage    # merged unit and functional coverage (pcov)
 ```
 
-CI runs PHPUnit through a reusable workflow on PHP 8.2 to 8.6, TYPO3 13.4 and 14.3, with highest and lowest dependencies. It also runs CGL, a security workflow and OpenSSF Scorecard.
+Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment. Both PHPUnit configs register `konradmichalik/ttt` and fail on warnings and risky tests. Set global state (`$GLOBALS['TYPO3_CONF_VARS']`, TCA, environment variables, time) through ttt attributes, not by hand.
+
+CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies. It also runs CGL, a security workflow and OpenSSF Scorecard.
 
 ## Code style and static analysis
 
-- PHP CS Fixer with `konradmichalik/php-cs-fixer-preset`
-- PHPStan with a baseline in `Tests/CGL/phpstan-baseline.neon`
-- Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) and the `ttt.directGlobalState` rule from `konradmichalik/ttt` run as part of `composer cgl sca`. Mark public API, such as `ProfileContext` for custom sections, with `@api`
-- Rector, composer-dependency-analyser, composer-normalize, EditorConfig
+- `declare(strict_types=1)` in every PHP file, `final readonly` where sensible
+- PHP CS Fixer with `konradmichalik/php-cs-fixer-preset` (`Tests/CGL/.php-cs-fixer.php`). It generates the license header, run `ddev composer cgl fix:php`
+- PHPStan level max with `konradmichalik/phpstan-typo3-preset` (`Tests/CGL/phpstan.neon`). Exceptions go below the marked line with a comment, the baseline (`Tests/CGL/phpstan-baseline.neon`) is a last resort
+- Dead code detection (`shipmonk/dead-code-detector` with `konradmichalik/phpstan-typo3-dead-code`) and the `ttt.directGlobalState` rule from `konradmichalik/ttt` run as part of `ddev composer cgl sca`. Usages in tests do not count. Mark public API, such as `ProfileContext` for custom sections, with `@api`
+- Rector migrates to the lowest supported PHP and TYPO3 versions (`Tests/CGL/rector.php`)
+- composer-dependency-analyser, composer-normalize, EditorConfig
 - Add tests for every change and keep the suite green
-- Read the current time from the TYPO3 date aspect (`$this->context->getAspect('date')->getDateTime()->getTimestamp()`). `ProfilerStateService` and `ProfileWriter` take `Context $context = new Context()` as last constructor argument, so direct instantiation keeps working. `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt
+- Read the current time from the TYPO3 date aspect (`$this->context->getAspect('date')->getDateTime()->getTimestamp()`). `ProfilerStateService` and `ProfileWriter` take `Context $context = new Context()` as last constructor argument, so direct instantiation keeps working. `time()`, `date()` without a timestamp and `new DateTimeImmutable()` without an argument are disallowed in `Classes/` by `konradmichalik/phpstan-typo3-preset`, tests are exempt. Tests that reach such code need `#[FreezeTime]` from ttt
 - Exception codes are checked by `konradmichalik/phpstan-exception-codes`: every `throw` needs a code between `1000000000` and `2147483647`, and a code is thrown in one place only
 
 ## Git workflow
 
 - Branch from `main`, open a pull request
 - Commit format: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci
-- The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, the rest is Changed. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
+- The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, `refactor`, `test`, `ci` and `chore` are Changed. Other types end up in Other changes. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
 - No co-author trailers
