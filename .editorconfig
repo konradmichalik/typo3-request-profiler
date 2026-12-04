@@ -10,13 +10,38 @@ indent_size = 4
 insert_final_newline = true
 trim_trailing_whitespace = true
 
+# JS files
+[*.js]
+indent_size = 2
+
 # JSON files
 [*.json]
 indent_style = tab
 
+# package.json
+[package.json]
+indent_size = 2
+
+# SQL files
+[*.sql]
+indent_style = tab
+indent_size = 2
+
+# TypoScript files
+[*.{typoscript,tsconfig}]
+indent_size = 2
+
 # YAML files
 [{*.yml,*.yaml}]
 indent_size = 2
+
+# XLF files
+[*.xlf]
+indent_style = tab
+
+# .htaccess
+[.htaccess]
+indent_style = tab
 
 # phpstan.neon
 [*.neon]

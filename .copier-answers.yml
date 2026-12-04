@@ -1,0 +1,21 @@
+# Changes here will be overwritten by Copier; NEVER EDIT MANUALLY
+_commit: 0.1.1
+_src_path: https://github.com/konradmichalik/typo3-extension-template.git
+author_email: hej@konradmichalik.dev
+author_name: Konrad Michalik
+category: misc
+composer_name: konradmichalik/typo3-request-profiler
+copyright_year: 2026
+description: Dev-only TYPO3 frontend request profiler that records SQL queries, N+1
+    patterns, cache state and timing as compact JSON profiles for AI coding assistants.
+extension_key: typo3_request_profiler
+functional_tests: true
+icon_file: Extension.png
+php_min: '8.2'
+php_namespace: KonradMichalik\Typo3RequestProfiler
+repository_name: typo3-request-profiler
+ter_publish: true
+title: Request Profiler
+typo3_constraint: ^13.4 || ^14.0
+typoscript: false
+vendor: konradmichalik

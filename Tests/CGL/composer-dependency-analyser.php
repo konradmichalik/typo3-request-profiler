@@ -23,7 +23,17 @@ $loader->register();
 
 $configuration = new ComposerDependencyAnalyser\Config\Configuration();
 $configuration
-    ->addPathToScan($rootPath.'/Configuration', false)
+    ->addPathsToScan([
+        $rootPath.'/Classes',
+        $rootPath.'/Configuration',
+    ], false)
+    ->addPathsToScan([
+        $rootPath.'/Tests/Unit',
+        $rootPath.'/Tests/Functional',
+    ], true)
+    ->addPathsToExclude([
+        $rootPath.'/Tests/CGL',
+    ])
     // Optional on purpose: only ProfilingHttpClient needs it, and
     // Configuration/Services.php registers that class only when it is installed.
     ->ignoreErrorsOnPackage('symfony/http-client-contracts', [ErrorType::DEV_DEPENDENCY_IN_PROD])
@@ -35,9 +45,18 @@ $configuration
     ])
     // Provided by typo3/cms-core, which fixes the PSR-7 implementation for every install.
     ->ignoreErrorsOnPackageAndPath('guzzlehttp/psr7', $rootPath.'/Tests', [ErrorType::SHADOW_DEPENDENCY])
-    ->addPathsToExclude([
-        $rootPath.'/Tests/CGL',
-    ])
 ;
+
+// A freshly generated extension has no classes yet, so nothing in production code uses the core.
+$hasClasses = is_dir($rootPath.'/Classes') && [] !== array_filter(
+    iterator_to_array(new RecursiveIteratorIterator(new RecursiveDirectoryIterator($rootPath.'/Classes', FilesystemIterator::SKIP_DOTS))),
+    static fn (SplFileInfo $file): bool => 'php' === $file->getExtension(),
+);
+if (!$hasClasses) {
+    $configuration
+        ->ignoreErrorsOnPackage('typo3/cms-core', [ErrorType::UNUSED_DEPENDENCY, ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
+        ->disableReportingUnmatchedIgnores()
+    ;
+}
 
 return $configuration;

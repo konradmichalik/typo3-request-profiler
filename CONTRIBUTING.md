@@ -1,8 +1,6 @@
 # Contributing
 
-Thank you for considering contributing to this project! Every contribution is welcome and helps improve the quality of the project.
-
-Please note that this project adheres to the [TYPO3 Code of Conduct](https://typo3.org/community/values/code-of-conduct). By participating, you are expected to uphold this code.
+Thank you for considering contributing to this project! Every contribution is welcome and helps improve the quality of the project. To ensure a smooth process and maintain high code quality, please follow the steps below.
 
 ## Requirements
 
@@ -15,39 +13,96 @@ Please note that this project adheres to the [TYPO3 Code of Conduct](https://typ
 git clone https://github.com/konradmichalik/typo3-request-profiler.git
 cd typo3-request-profiler
 
-# Install dependencies
-composer install
+# Start the project with DDEV
+ddev start
 
-# Set up the multi-version test environment (TYPO3 13 + 14)
-ddev add-on get konradmichalik/ddev-typo3-multi-version-extension
-# Limit TYPO3_VERSIONS to "13 14" in .ddev/docker-compose.typo3-setup.yaml
-ddev restart
-ddev install all
-ddev launch 13   # or: ddev launch 14
+# Install dependencies
+ddev composer install
 ```
 
-The `Tests/Acceptance/Fixtures/packages/sitepackage` package contains a deliberate
-N+1 demo page for verifying the profiler end to end in the browser.
+## Run linters
 
-## Run tests & checks
+```bash
+# All linters
+ddev composer cgl lint
+
+# Specific linters
+ddev composer cgl lint:composer
+ddev composer cgl lint:editorconfig
+ddev composer cgl lint:language
+ddev composer cgl lint:php
+
+# Fix all CGL issues
+ddev composer cgl fix
+
+# Fix specific CGL issues
+ddev composer cgl fix:composer
+ddev composer cgl fix:editorconfig
+ddev composer cgl fix:php
+```
+
+## Run static code analysis
+
+```bash
+# All static code analyzers
+ddev composer cgl sca
+
+# Specific static code analyzers
+ddev composer cgl sca:php
+
+# Composer dependency analysis
+ddev composer cgl analyze
+```
+
+## Run migrations
+
+```bash
+# Rector, dry run first
+ddev composer cgl migration:rector -- --dry-run
+ddev composer cgl migration
+```
+
+## Run tests
 
 ```bash
 # Unit tests
-composer test
+ddev composer test:unit
 
-# Functional tests (require a database; run inside DDEV)
-ddev exec "composer test:functional"
+# Functional tests
+ddev composer test:functional
 
-# Coding standards, static analysis, rector (CGL)
-composer cgl install
-composer cgl lint
-composer cgl sca
-composer cgl migration
+# Full suite with code coverage
+ddev composer test:coverage
 ```
 
-## Pull requests
+Coverage uses pcov, which `.ddev/config.yaml` installs.
 
-1. Create a feature branch.
-2. Add tests for your change and keep the existing suite green.
-3. Run the CGL checks (`composer cgl lint` / `composer cgl sca`).
-4. Open a pull request with a clear description.
+## TYPO3 Setup
+
+For testing the extension, you need to set up the TYPO3 instances.
+
+```bash
+# Install all TYPO3 versions, which are supported by the extension
+ddev install all
+
+# Or install specific TYPO3 versions
+ddev install 13
+ddev install 14
+
+# Open the overview page
+ddev launch
+
+# Run TYPO3 specific commands
+ddev 14 typo3 cache:flush
+ddev all typo3 database:updateschema
+```
+
+The `Tests/Acceptance/Fixtures/packages/sitepackage` package contains a deliberate N+1 demo page for verifying the profiler end to end in the browser.
+
+## Submit a pull request
+
+After completing your work, **open a pull request** and provide a description of your changes. Ideally, your PR should reference an issue that explains the problem you are addressing.
+
+All mentioned code quality tools will run automatically on every pull request. For more details, see the relevant [workflows][1].
+
+[1]: .github/workflows

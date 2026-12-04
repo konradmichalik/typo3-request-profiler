@@ -5,11 +5,12 @@
 # TYPO3 extension `typo3_request_profiler`
 
 [![Latest Stable Version](https://typo3-badges.dev/badge/typo3_request_profiler/version/shields.svg)](https://extensions.typo3.org/extension/typo3_request_profiler)
+[![Supported TYPO3 versions](https://typo3-badges.dev/badge/typo3_request_profiler/typo3/shields.svg)](https://extensions.typo3.org/extension/typo3_request_profiler)
 [![Supported PHP Versions](https://img.shields.io/packagist/dependency-v/konradmichalik/typo3-request-profiler/php?logo=php)](https://packagist.org/packages/konradmichalik/typo3-request-profiler)
+[![Coverage](https://coveralls.io/repos/github/konradmichalik/typo3-request-profiler/badge.svg?branch=main)](https://coveralls.io/github/konradmichalik/typo3-request-profiler)
 [![CGL](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-request-profiler/cgl.yml?label=cgl&logo=github)](https://github.com/konradmichalik/typo3-request-profiler/actions/workflows/cgl.yml)
 [![Tests](https://img.shields.io/github/actions/workflow/status/konradmichalik/typo3-request-profiler/tests.yml?label=tests&logo=github)](https://github.com/konradmichalik/typo3-request-profiler/actions/workflows/tests.yml)
-[![Coverage](https://coveralls.io/repos/github/konradmichalik/typo3-request-profiler/badge.svg?branch=main)](https://coveralls.io/github/konradmichalik/typo3-request-profiler)
-[![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue.svg)](LICENSE.md)
+[![License](https://poser.pugx.org/konradmichalik/typo3-request-profiler/license)](LICENSE.md)
 
 </div>
 
@@ -35,8 +36,8 @@ The profiler is a thin, standalone collector with no external dependencies. It i
 
 ### Requirements
 
-* TYPO3 13.4 LTS & 14.0+
-* PHP 8.2+
+* TYPO3 13.4 LTS or 14.x
+* PHP 8.2, 8.3, 8.4, 8.5, or 8.6
 * Doctrine DBAL 3.x or 4.x
 
 ### Composer
@@ -50,7 +51,6 @@ composer require --dev konradmichalik/typo3-request-profiler
 
 ### TER
 
-[![TER version](https://typo3-badges.dev/badge/typo3_request_profiler/version/shields.svg)](https://extensions.typo3.org/extension/typo3_request_profiler)
 [![TER downloads](https://typo3-badges.dev/badge/typo3_request_profiler/downloads/shields.svg)](https://extensions.typo3.org/extension/typo3_request_profiler)
 
 Download the zip file from [TYPO3 extension repository (TER)](https://extensions.typo3.org/extension/typo3_request_profiler).

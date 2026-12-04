@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
-         failOnWarning="true"
-         failOnRisky="true"
          displayDetailsOnTestsThatTriggerWarnings="true"
          displayDetailsOnTestsThatTriggerNotices="true"
          displayDetailsOnSkippedTests="true"
          bootstrap="vendor/autoload.php"
+         cacheDirectory=".Build/.phpunit.cache"
          colors="true"
+         failOnRisky="true"
+         failOnWarning="true"
 >
     <php>
         <env name="COLUMNS" value="300" />
@@ -16,7 +17,7 @@
         <bootstrap class="KonradMichalik\Ttt\TttExtension"/>
     </extensions>
     <testsuites>
-        <testsuite name="Tests">
+        <testsuite name="Unit">
             <directory>Tests/Unit</directory>
         </testsuite>
     </testsuites>
