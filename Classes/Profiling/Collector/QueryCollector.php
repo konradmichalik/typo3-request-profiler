@@ -38,7 +38,6 @@ final class QueryCollector implements SingletonInterface
 
     private int $omittedCount = 0;
     private float $omittedMs = 0.0;
-    private bool $pageGenerated = false;
 
     public function addQuery(string $sql, float $ms, ?string $origin = null): void
     {
@@ -73,15 +72,5 @@ final class QueryCollector implements SingletonInterface
     public function isTruncated(): bool
     {
         return $this->omittedCount > 0;
-    }
-
-    public function markPageGenerated(): void
-    {
-        $this->pageGenerated = true;
-    }
-
-    public function isPageGenerated(): bool
-    {
-        return $this->pageGenerated;
     }
 }
