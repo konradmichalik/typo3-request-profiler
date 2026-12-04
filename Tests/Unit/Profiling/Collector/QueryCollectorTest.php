@@ -32,10 +32,9 @@ final class QueryCollectorTest extends TestCase
     }
 
     #[Test]
-    public function startsEmptyAndNotGenerated(): void
+    public function startsEmpty(): void
     {
         self::assertSame([], $this->subject->getQueries());
-        self::assertFalse($this->subject->isPageGenerated());
     }
 
     #[Test]
@@ -49,14 +48,6 @@ final class QueryCollectorTest extends TestCase
         self::assertCount(2, $queries);
         self::assertSame(['sql' => 'SELECT 1', 'ms' => 1.5, 'origin' => null], $queries[0]);
         self::assertSame(['sql' => 'SELECT 2', 'ms' => 2.0, 'origin' => 'App\\Demo::run (Demo.php:10)'], $queries[1]);
-    }
-
-    #[Test]
-    public function markPageGeneratedFlipsTheFlag(): void
-    {
-        $this->subject->markPageGenerated();
-
-        self::assertTrue($this->subject->isPageGenerated());
     }
 
     #[Test]

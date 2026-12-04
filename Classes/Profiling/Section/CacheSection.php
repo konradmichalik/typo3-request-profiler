@@ -13,8 +13,7 @@ declare(strict_types=1);
 
 namespace KonradMichalik\Typo3RequestProfiler\Profiling\Section;
 
-use KonradMichalik\Typo3RequestProfiler\Profiling\Collector\QueryCollector;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Cache\CacheDataCollectorInterface;
 use TYPO3\CMS\Frontend\Cache\CacheInstruction;
 
 use function is_string;
@@ -60,12 +59,10 @@ final class CacheSection implements ProfileSection
             ));
         }
 
-        // A page is only a cache hit if it is cacheable AND was not (re)generated
-        // this request. Gating on cacheable resolves the no_cache caveat: such
-        // pages never fire AfterCachedPageIsPersistedEvent and would otherwise be
-        // misreported as a hit.
+        // A hit needs a cacheable page that was neither generated nor failed in
+        // this request. Uncacheable pages never queue a page cache entry.
         $cache = [
-            'hit' => $cacheable && !GeneralUtility::makeInstance(QueryCollector::class)->isPageGenerated(),
+            'hit' => $cacheable && null === $context->exception && !$this->isPageGenerated($context),
             'cacheable' => $cacheable,
         ];
         if ([] !== $reasons) {
@@ -73,5 +70,26 @@ final class CacheSection implements ProfileSection
         }
 
         return $cache;
+    }
+
+    /**
+     * The page cache write is deferred past the middleware stack, so the shared
+     * collector already holds the entry once the page was generated. The
+     * identifier is a core internal, identical on v13 and v14.
+     */
+    private function isPageGenerated(ProfileContext $context): bool
+    {
+        $collector = $context->request->getAttribute('frontend.cache.collector');
+        if (!$collector instanceof CacheDataCollectorInterface) {
+            return false;
+        }
+
+        foreach ($collector->getCacheEntries() as $entry) {
+            if ('tsfe-page-cache' === $entry->identifier) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
