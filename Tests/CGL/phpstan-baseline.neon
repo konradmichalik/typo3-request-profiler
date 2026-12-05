@@ -337,15 +337,3 @@ parameters:
 			identifier: shipmonk.deadMethod
 			count: 1
 			path: ../../Classes/Profiling/Instrumentation/Doctrine/QueryOrigin.php
-
-		-
-			message: '#^Unused KonradMichalik\\Typo3RequestProfiler\\Profiling\\ProfileReader\:\:all \(all usages excluded by tests excluder\)$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: ../../Classes/Profiling/ProfileReader.php
-
-		-
-			message: '#^Unused KonradMichalik\\Typo3RequestProfiler\\Profiling\\ProfileReader\:\:latest \(all usages excluded by tests excluder\)$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: ../../Classes/Profiling/ProfileReader.php

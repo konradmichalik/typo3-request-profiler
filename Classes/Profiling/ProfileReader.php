@@ -30,6 +30,8 @@ final readonly class ProfileReader
     /**
      * Newest profiles first.
      *
+     * @api
+     *
      * @return list<array<string, mixed>>
      */
     public function all(): array
@@ -39,6 +41,8 @@ final readonly class ProfileReader
 
     /**
      * The $limit newest profiles, newest first.
+     *
+     * @api
      *
      * @return list<array<string, mixed>>
      */
