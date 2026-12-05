@@ -26,8 +26,6 @@ use function trim;
  */
 final readonly class Duration
 {
-    private const DEFAULT_SECONDS = 900;
-
     /**
      * A week is already far beyond what a "temporary" toggle should ever need.
      * Rejecting anything above it also rules out the two ways an oversized
@@ -41,11 +39,6 @@ final readonly class Duration
     private function __construct(
         private int $seconds,
     ) {}
-
-    public static function default(): self
-    {
-        return new self(self::DEFAULT_SECONDS);
-    }
 
     public static function fromString(string $value): self
     {

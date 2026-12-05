@@ -19,7 +19,7 @@ use KonradMichalik\Typo3RequestProfiler\Middleware\PerformanceProfilerMiddleware
 use KonradMichalik\Typo3RequestProfiler\Profiling\Instrumentation\ProfilingEventDispatcher;
 use KonradMichalik\Typo3RequestProfiler\Profiling\ProfileWriter;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Section\{EventsSection, ExceptionSection, ProfileContext, ProfileSection, TimingSection};
-use KonradMichalik\Typo3RequestProfiler\Tests\Functional\DevelopmentContextTrait;
+use KonradMichalik\Typo3RequestProfiler\Tests\Functional\{DevelopmentContextTrait, JsonArrayTrait};
 use PHPUnit\Framework\Attributes\Test;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\{ResponseInterface, ServerRequestInterface};
@@ -40,6 +40,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
 {
     use DevelopmentContextTrait;
+    use JsonArrayTrait;
 
     protected bool $initializeDatabase = false;
 
@@ -130,9 +131,9 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
 
         $file = Environment::getVarPath().'/log/profiles/'.$requestId.'.json';
         self::assertFileExists($file);
-        $profile = json_decode((string) file_get_contents($file), true);
-        self::assertSame(1, $profile['events']['count']);
-        self::assertSame(stdClass::class, $profile['events']['top'][0]['event']);
+        $events = self::arrayAt(self::decodeJson((string) file_get_contents($file)), 'events');
+        self::assertSame(1, $events['count']);
+        self::assertSame(stdClass::class, self::arrayAt($events, 'top', 0)['event']);
     }
 
     #[Test]
@@ -217,10 +218,11 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
 
         $file = Environment::getVarPath().'/log/profiles/'.$requestId.'.json';
         self::assertFileExists($file);
-        $profile = json_decode((string) file_get_contents($file), true);
+        $profile = self::decodeJson((string) file_get_contents($file));
         self::assertArrayNotHasKey('status', $profile);
-        self::assertSame(RuntimeException::class, $profile['exception']['class']);
-        self::assertArrayNotHasKey('message', $profile['exception']);
+        $exception = self::arrayAt($profile, 'exception');
+        self::assertSame(RuntimeException::class, $exception['class']);
+        self::assertArrayNotHasKey('message', $exception);
     }
 
     #[Test]

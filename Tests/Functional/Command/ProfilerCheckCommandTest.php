@@ -18,6 +18,7 @@ use KonradMichalik\Ttt\Traits\EnvVarSandbox;
 use KonradMichalik\Typo3RequestProfiler\Command\ProfilerCheckCommand;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Budget\{BudgetEvaluator, BudgetLoader};
 use KonradMichalik\Typo3RequestProfiler\Profiling\ProfileWriter;
+use KonradMichalik\Typo3RequestProfiler\Tests\Functional\JsonArrayTrait;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Core\Console\CommandRegistry;
@@ -34,6 +35,7 @@ use function dirname;
 final class ProfilerCheckCommandTest extends FunctionalTestCase
 {
     use EnvVarSandbox;
+    use JsonArrayTrait;
 
     protected bool $initializeDatabase = false;
 
@@ -198,12 +200,13 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
         $exitCode = $tester->execute(['profiles' => ['overtoken'], '--format' => 'json']);
 
         self::assertSame(1, $exitCode);
-        $result = json_decode($tester->getDisplay(), true, 512, \JSON_THROW_ON_ERROR);
+        $result = self::decodeJson($tester->getDisplay());
         self::assertSame(1, $result['schemaVersion']);
         self::assertSame(['profiles' => 1, 'within_budget' => 0, 'over_budget' => 1, 'skipped' => 0], $result['summary']);
-        self::assertSame('overtoken', $result['profiles'][0]['reference']);
-        self::assertSame('violation', $result['profiles'][0]['status']);
-        self::assertSame('SELECT COUNT(*) FROM tt_content WHERE pid = ?', $result['profiles'][0]['checks'][0]['sql']);
+        $profile = self::arrayAt($result, 'profiles', 0);
+        self::assertSame('overtoken', $profile['reference']);
+        self::assertSame('violation', $profile['status']);
+        self::assertSame('SELECT COUNT(*) FROM tt_content WHERE pid = ?', self::arrayAt($profile, 'checks', 0)['sql']);
     }
 
     #[Test]
@@ -214,8 +217,7 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
         $exitCode = $tester->execute(['profiles' => ['x'], '--format' => 'json']);
 
         self::assertSame(0, $exitCode);
-        $result = json_decode($tester->getDisplay(), true, 512, \JSON_THROW_ON_ERROR);
-        self::assertSame(0, $result['summary']['profiles']);
+        self::assertSame(0, self::arrayAt(self::decodeJson($tester->getDisplay()), 'summary')['profiles']);
     }
 
     #[Test]
@@ -251,7 +253,7 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{cache: array{hit: bool, ...}, duplicate_queries: list<array{sql: string, count: int, total_ms: float}>, ...}
      */
     private function profile(): array
     {

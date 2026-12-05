@@ -21,6 +21,7 @@ use KonradMichalik\Typo3RequestProfiler\Profiling\Collector\{EventCollector, Htt
 use KonradMichalik\Typo3RequestProfiler\Profiling\ProfileWriter;
 use KonradMichalik\Typo3RequestProfiler\Profiling\Section\{CacheSection, DuplicateQueriesSection, EventsSection, ExceptionSection, HttpSection, LogSection, MemorySection, PageSection, PhpSection, QueriesSection, SlowHttpSection, SlowQueriesSection, TimingSection};
 use KonradMichalik\Typo3RequestProfiler\Profiling\Section\QueryAggregator;
+use KonradMichalik\Typo3RequestProfiler\Tests\Functional\JsonArrayTrait;
 use PHPUnit\Framework\Attributes\Test;
 use RuntimeException;
 use TYPO3\CMS\Core\Core\Environment;
@@ -40,6 +41,7 @@ use function count;
  */
 final class ProfileWriterTest extends FunctionalTestCase
 {
+    use JsonArrayTrait;
     use JsonAssertions;
 
     protected bool $initializeDatabase = false;
@@ -114,12 +116,12 @@ final class ProfileWriterTest extends FunctionalTestCase
         // The SELECT DATABASE() infrastructure query is filtered out.
         self::assertJsonPath($profile, 'queries.count', 2);
         self::assertJsonPath($profile, 'cache.cacheable', true);
-        self::assertCount(1, $profile['duplicate_queries']);
+        self::assertCount(1, self::arrayAt($profile, 'duplicate_queries'));
         self::assertJsonPath($profile, 'duplicate_queries.0.count', 2);
         self::assertJsonPath($profile, 'duplicate_queries.0.sql', 'SELECT title FROM pages WHERE uid = ?');
         self::assertJsonHasPath($profile, 'memory.peak_mb');
         self::assertJsonHasPath($profile, 'memory.limit_mb');
-        self::assertGreaterThan(0, $profile['php']['included_files']);
+        self::assertGreaterThan(0, self::arrayAt($profile, 'php')['included_files']);
         self::assertJsonPath($profile, 'log.count', 2);
         self::assertJsonPath($profile, 'log.by_level', ['warning' => 2]);
         self::assertJsonPath($profile, 'log.top_components.0.component', 'App.Service.Foo');
@@ -145,7 +147,7 @@ final class ProfileWriterTest extends FunctionalTestCase
         self::assertJsonPath($profile, 'http.total_ms', 909.1);
         self::assertJsonPath($profile, 'slow_http.0.url', 'https://api.example.org/slow');
         self::assertJsonPath($profile, 'slow_http.0.status', 200);
-        self::assertArrayNotHasKey('status', $profile['slow_http'][1]);
+        self::assertJsonMissingPath($profile, 'slow_http.1.status');
     }
 
     #[Test]
@@ -169,10 +171,11 @@ final class ProfileWriterTest extends FunctionalTestCase
 
         $this->subject->write($request, new Response(), 'tok_meta', 1.0, ActivationMode::StateFile);
 
-        $meta = $this->readProfile('tok_meta')['meta'];
+        $meta = self::arrayAt($this->readProfile('tok_meta'), 'meta');
         self::assertSame('stateFile', $meta['activationMode']);
         self::assertSame((string) Environment::getContext(), $meta['applicationContext']);
         self::assertSame((new Typo3Version())->getVersion(), $meta['typo3Version']);
+        self::assertIsString($meta['extensionVersion']);
         self::assertMatchesRegularExpression('/^\d+\.\d+\.\d+$/', $meta['extensionVersion']);
     }
 
@@ -223,7 +226,7 @@ final class ProfileWriterTest extends FunctionalTestCase
         self::assertArrayNotHasKey('status', $profile);
         self::assertJsonPath($profile, 'exception.class', RuntimeException::class);
         self::assertJsonPath($profile, 'exception.line', $line);
-        self::assertArrayNotHasKey('message', $profile['exception']);
+        self::assertJsonMissingPath($profile, 'exception.message');
     }
 
     #[Test]
@@ -240,7 +243,7 @@ final class ProfileWriterTest extends FunctionalTestCase
         $profile = $this->readProfile('tok_uncached');
         self::assertJsonPath($profile, 'cache.cacheable', false);
         self::assertJsonPath($profile, 'cache.hit', false);
-        self::assertContains('no_cache parameter was given', $profile['cache']['disabled_reasons']);
+        self::assertContains('no_cache parameter was given', self::arrayAt($profile, 'cache', 'disabled_reasons'));
     }
 
     #[Test]
@@ -359,16 +362,13 @@ final class ProfileWriterTest extends FunctionalTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     private function readProfile(string $token): array
     {
         $file = Environment::getVarPath().'/log/profiles/'.$token.'.json';
         self::assertFileExists($file);
 
-        $profile = json_decode((string) file_get_contents($file), true);
-        self::assertIsArray($profile);
-
-        return $profile;
+        return self::decodeJson((string) file_get_contents($file));
     }
 }

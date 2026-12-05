@@ -15,6 +15,7 @@ namespace KonradMichalik\Typo3RequestProfiler\Tests\Functional\Command;
 
 use KonradMichalik\Typo3RequestProfiler\Command\ProfilerCompareCommand;
 use KonradMichalik\Typo3RequestProfiler\Profiling\{ProfileComparer, ProfileWriter};
+use KonradMichalik\Typo3RequestProfiler\Tests\Functional\JsonArrayTrait;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Console\Tester\CommandTester;
 use TYPO3\CMS\Core\Console\CommandRegistry;
@@ -30,6 +31,8 @@ use function dirname;
  */
 final class ProfilerCompareCommandTest extends FunctionalTestCase
 {
+    use JsonArrayTrait;
+
     protected bool $initializeDatabase = false;
 
     // The registration test asserts on the compiled DI container, which only
@@ -55,14 +58,14 @@ final class ProfilerCompareCommandTest extends FunctionalTestCase
         $exitCode = $tester->execute(['base' => 'basetoken', 'head' => 'head-token_2', '--format' => 'json']);
 
         self::assertSame(0, $exitCode);
-        $result = json_decode($tester->getDisplay(), true, 512, \JSON_THROW_ON_ERROR);
+        $result = self::decodeJson($tester->getDisplay());
         self::assertSame(1, $result['schemaVersion']);
         self::assertSame('basetoken', $result['base']);
         self::assertSame('head-token_2', $result['head']);
         self::assertTrue($result['comparable']);
         self::assertSame([], $result['warnings']);
-        self::assertSame(34, $result['metrics']['queries.count']['delta']);
-        self::assertSame('SELECT * FROM sys_category_record_mm WHERE uid_foreign = ?', $result['duplicate_queries']['added'][0]['sql']);
+        self::assertSame(34, self::arrayAt($result, 'metrics', 'queries.count')['delta']);
+        self::assertSame('SELECT * FROM sys_category_record_mm WHERE uid_foreign = ?', self::arrayAt($result, 'duplicate_queries', 'added', 0)['sql']);
     }
 
     #[Test]
@@ -76,9 +79,9 @@ final class ProfilerCompareCommandTest extends FunctionalTestCase
         $exitCode = $tester->execute(['base' => $file, 'head' => 'basetoken', '--format' => 'json']);
 
         self::assertSame(0, $exitCode);
-        $result = json_decode($tester->getDisplay(), true, 512, \JSON_THROW_ON_ERROR);
+        $result = self::decodeJson($tester->getDisplay());
         self::assertSame($file, $result['base']);
-        self::assertSame(0, $result['metrics']['queries.count']['delta']);
+        self::assertSame(0, self::arrayAt($result, 'metrics', 'queries.count')['delta']);
     }
 
     #[Test]
@@ -185,7 +188,7 @@ final class ProfilerCompareCommandTest extends FunctionalTestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{cache: array{hit: bool, ...}, timing: array{total_ms: float, ...}, queries: array{count: int, ...}, duplicate_queries: list<array{sql: string, count: int, total_ms: float}>, ...}
      */
     private function profile(): array
     {
