@@ -58,6 +58,8 @@ final readonly class ProfileReader
     /**
      * A single profile by its token (= request id), or null if unknown.
      *
+     * @api
+     *
      * @return array<string, mixed>|null
      */
     public function byToken(string $token): ?array
