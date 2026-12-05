@@ -43,3 +43,8 @@ parameters:
 			message: '#^Parameter \#1 \$onFulfilled of method GuzzleHttp\\Promise\\PromiseInterface<mixed,mixed>\:\:then\(\)#'
 			path: ../../Classes/Profiling/Instrumentation/Http/ProfilingHttpMiddleware.php
 			reportUnmatched: false
+		# reset() is a test seam: tests clear the memoized trace flag after toggling the env var.
+		-
+			identifier: shipmonk.deadMethod
+			message: '#^Unused KonradMichalik\\Typo3RequestProfiler\\Profiling\\Instrumentation\\Doctrine\\QueryOrigin\:\:reset #'
+			path: ../../Classes/Profiling/Instrumentation/Doctrine/QueryOrigin.php

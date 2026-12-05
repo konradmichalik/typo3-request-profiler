@@ -331,9 +331,3 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: ../Functional/Profiling/ProfileWriterTest.php
-
-		-
-			message: '#^Unused KonradMichalik\\Typo3RequestProfiler\\Profiling\\Instrumentation\\Doctrine\\QueryOrigin\:\:reset \(all usages excluded by tests excluder\)$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: ../../Classes/Profiling/Instrumentation/Doctrine/QueryOrigin.php
