@@ -253,7 +253,7 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
     }
 
     /**
-     * @return array{schemaVersion: int, url: string, page: array{id: int, type: int}, cache: array{hit: bool, cacheable: bool, disabled_reasons: list<string>}, timing: array{total_ms: float}, queries: array{count: int, total_ms: float}, duplicate_queries: list<array{sql: string, count: int, total_ms: float}>}
+     * @return array{cache: array{hit: bool, ...}, duplicate_queries: list<array{sql: string, count: int, total_ms: float}>, ...}
      */
     private function profile(): array
     {

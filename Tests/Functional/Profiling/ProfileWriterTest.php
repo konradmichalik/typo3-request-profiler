@@ -147,7 +147,7 @@ final class ProfileWriterTest extends FunctionalTestCase
         self::assertJsonPath($profile, 'http.total_ms', 909.1);
         self::assertJsonPath($profile, 'slow_http.0.url', 'https://api.example.org/slow');
         self::assertJsonPath($profile, 'slow_http.0.status', 200);
-        self::assertArrayNotHasKey('status', self::arrayAt($profile, 'slow_http', 1));
+        self::assertJsonMissingPath($profile, 'slow_http.1.status');
     }
 
     #[Test]
@@ -226,7 +226,7 @@ final class ProfileWriterTest extends FunctionalTestCase
         self::assertArrayNotHasKey('status', $profile);
         self::assertJsonPath($profile, 'exception.class', RuntimeException::class);
         self::assertJsonPath($profile, 'exception.line', $line);
-        self::assertArrayNotHasKey('message', self::arrayAt($profile, 'exception'));
+        self::assertJsonMissingPath($profile, 'exception.message');
     }
 
     #[Test]
