@@ -78,7 +78,7 @@ final class ProfilerStateServiceTest extends FunctionalTestCase
     #[Test]
     public function deactivateRemovesTheStateFileAndReturnsTrue(): void
     {
-        $this->subject->activate(Duration::default());
+        $this->subject->activate(Duration::fromString('15m'));
         self::assertFileExists(ProfilerStateService::filePath());
 
         self::assertTrue($this->subject->deactivate());
@@ -141,7 +141,7 @@ final class ProfilerStateServiceTest extends FunctionalTestCase
         $this->expectException(RuntimeException::class);
 
         try {
-            $this->subject->activate(Duration::default());
+            $this->subject->activate(Duration::fromString('15m'));
         } finally {
             self::assertFileDoesNotExist($target);
         }
@@ -158,7 +158,7 @@ final class ProfilerStateServiceTest extends FunctionalTestCase
         $this->expectException(RuntimeException::class);
 
         try {
-            $this->subject->activate(Duration::default());
+            $this->subject->activate(Duration::fromString('15m'));
         } finally {
             self::assertFileDoesNotExist($target.'.'.getmypid().'.tmp');
         }

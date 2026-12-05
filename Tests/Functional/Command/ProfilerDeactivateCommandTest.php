@@ -56,7 +56,7 @@ final class ProfilerDeactivateCommandTest extends FunctionalTestCase
     public function deactivatesAnActiveToggle(): void
     {
         $stateService = new ProfilerStateService();
-        $stateService->activate(Duration::default());
+        $stateService->activate(Duration::fromString('15m'));
         self::assertTrue($stateService->isActive());
 
         $tester = new CommandTester(new ProfilerDeactivateCommand($stateService));
@@ -71,7 +71,7 @@ final class ProfilerDeactivateCommandTest extends FunctionalTestCase
     public function reportsFailureWhenTheStateFileCannotBeRemoved(): void
     {
         $stateService = new ProfilerStateService();
-        $stateService->activate(Duration::default());
+        $stateService->activate(Duration::fromString('15m'));
         $directory = dirname(ProfilerStateService::filePath());
         chmod($directory, 0o500);
 

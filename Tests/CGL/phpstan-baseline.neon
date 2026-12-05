@@ -332,13 +332,6 @@ parameters:
 			count: 1
 			path: ../Functional/Profiling/ProfileWriterTest.php
 
-		# Used only by tests since the dead code detector ignores test usages (template 0.2.1). Follow-up: mark as @api or remove.
-		-
-			message: '#^Unused KonradMichalik\\Typo3RequestProfiler\\Activation\\Duration\:\:default \(all usages excluded by tests excluder\)$#'
-			identifier: shipmonk.deadMethod
-			count: 1
-			path: ../../Classes/Activation/Duration.php
-
 		-
 			message: '#^Unused KonradMichalik\\Typo3RequestProfiler\\Profiling\\Instrumentation\\Doctrine\\QueryOrigin\:\:reset \(all usages excluded by tests excluder\)$#'
 			identifier: shipmonk.deadMethod

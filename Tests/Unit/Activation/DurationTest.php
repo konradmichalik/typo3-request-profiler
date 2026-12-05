@@ -26,12 +26,6 @@ use PHPUnit\Framework\TestCase;
 final class DurationTest extends TestCase
 {
     #[Test]
-    public function defaultIsFifteenMinutes(): void
-    {
-        self::assertSame(900, Duration::default()->seconds());
-    }
-
-    #[Test]
     #[DataProvider('validDurationProvider')]
     public function fromStringParsesSuffixedAndPlainValues(string $value, int $expectedSeconds): void
     {
