@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## Project overview
 
-Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler`). It instruments live frontend requests and writes one compact JSON profile per request (SQL queries, N+1 patterns, cache state, timing) to `var/log/profiles/{request_id}.json`. Active by default only in the Development context, see `docs/activation.md`.
+Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler`). It instruments live frontend requests and writes one compact JSON profile per request (SQL queries, N+1 patterns, cache state, timing) to `var/log/profiles/{request_id}.json`. Active by default only in the Development context, see `docs/usage.md`.
 
 - Extension key: `typo3_request_profiler`
 - Namespace: `KonradMichalik\Typo3RequestProfiler\`

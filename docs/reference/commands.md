@@ -10,7 +10,7 @@ vendor/bin/typo3 profiler:compare <base> <head> --format=json
 Each argument is a profile token (the file name under `var/log/profiles/`, without `.json`) or the path of a profile JSON file. An existing file wins over a token. A token can only ever name a file inside the profile directory.
 
 > [!TIP]
-> Profiles are pruned after `TYPO3_REQUEST_PROFILER_KEEP` (see [Configuration](configuration.md)). Copy the baseline profile somewhere else and pass its path to keep it for a longer test run. With the HTTP header trigger every response carries `Typo3-Profiler-Artifact: <token>`, see [Activation](activation.md).
+> Profiles are pruned after `TYPO3_REQUEST_PROFILER_KEEP` (see [Configuration](../configuration.md)). Copy the baseline profile somewhere else and pass its path to keep it for a longer test run. With the HTTP header trigger every response carries `Typo3-Profiler-Artifact: <token>`, see [Activation](../usage.md).
 
 ## What is compared
 
@@ -35,7 +35,7 @@ A comparison never fails because of its content. Problems are reported in `warni
 
 | Warning | `comparable` |
 |---------|--------------|
-| `cache.hit` differs (a page-cache hit profile is nearly empty by design, see [Activation](activation.md)) | `false` |
+| `cache.hit` differs (a page-cache hit profile is nearly empty by design, see [Activation](../usage.md)) | `false` |
 | `url` or `page.id` differs | `false` |
 | `schemaVersion` differs | `false` |
 | A section exists in one profile only (for example `events` was enabled for one run) | `true` |
@@ -103,5 +103,5 @@ The same comparison is available in PHP as `KonradMichalik\Typo3RequestProfiler\
 ## See also
 
 - [Profile format](profile-format.md): the persisted fields this command compares
-- [Activation](activation.md): how to get a token per request
-- [Configuration](configuration.md): profile retention
+- [Activation](../usage.md): how to get a token per request
+- [Configuration](../configuration.md): profile retention

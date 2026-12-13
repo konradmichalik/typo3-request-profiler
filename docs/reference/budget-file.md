@@ -8,11 +8,11 @@ vendor/bin/typo3 profiler:check <token1> <token2> <token3>
 vendor/bin/typo3 profiler:check <token> --format=json
 ```
 
-Each argument is a profile token (the file name under `var/log/profiles/`, without `.json`) or the path of a profile JSON file, resolved like in [Compare](compare.md). An existing file wins over a token.
+Each argument is a profile token (the file name under `var/log/profiles/`, without `.json`) or the path of a profile JSON file, resolved like in [Compare](commands.md). An existing file wins over a token.
 
 ## Budget file
 
-The budget file is JSON. Point `TYPO3_REQUEST_PROFILER_BUDGETS` at it (see [Configuration](configuration.md)): an absolute path, or a path relative to the TYPO3 project path.
+The budget file is JSON. Point `TYPO3_REQUEST_PROFILER_BUDGETS` at it (see [Configuration](../configuration.md)): an absolute path, or a path relative to the TYPO3 project path.
 
 ```json
 {
@@ -124,7 +124,7 @@ The same evaluation is available in PHP as `KonradMichalik\Typo3RequestProfiler\
 
 ## Example: Playwright
 
-With the HTTP header trigger every response carries `Typo3-Profiler-Artifact: <token>`, see [Activation](activation.md). Collect the tokens during the run and check them at the end. The command exits non-zero on a violation, which fails the run.
+With the HTTP header trigger every response carries `Typo3-Profiler-Artifact: <token>`, see [Activation](../usage.md). Collect the tokens during the run and check them at the end. The command exits non-zero on a violation, which fails the run.
 
 ```ts
 import { test } from '@playwright/test';
@@ -157,11 +157,11 @@ web_environment:
 ```
 
 > [!NOTE]
-> Profiles are pruned after `TYPO3_REQUEST_PROFILER_KEEP` (see [Configuration](configuration.md)). Raise it when a run produces more profiles than that, or tokens at the start of the run are gone when the check runs.
+> Profiles are pruned after `TYPO3_REQUEST_PROFILER_KEEP` (see [Configuration](../configuration.md)). Raise it when a run produces more profiles than that, or tokens at the start of the run are gone when the check runs.
 
 ## See also
 
 - [Profile format](profile-format.md): the persisted fields the budgets read
-- [Activation](activation.md): the header trigger that returns a token per request
-- [Compare](compare.md): diff two profiles instead of checking absolute limits
-- [Configuration](configuration.md): the `TYPO3_REQUEST_PROFILER_BUDGETS` variable
+- [Activation](../usage.md): the header trigger that returns a token per request
+- [Compare](commands.md): diff two profiles instead of checking absolute limits
+- [Configuration](../configuration.md): the `TYPO3_REQUEST_PROFILER_BUDGETS` variable

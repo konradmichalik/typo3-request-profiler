@@ -17,7 +17,7 @@
 A _dev-only_ TYPO3 frontend request profiler. It instruments live frontend requests and writes one compact JSON profile per request (SQL queries, N+1 patterns, cache state, and timing) to `var/log/profiles/{request_id}.json`.
 
 > [!IMPORTANT]
-> This extension is **active by default only in a Development context** (`Environment::getContext()->isDevelopment()`). Outside Development it stays off and collects no data unless explicitly opted in; see [Activation](docs/activation.md).
+> This extension is **active by default only in a Development context** (`Environment::getContext()->isDevelopment()`). Outside Development it stays off and collects no data unless explicitly opted in; see [Activation](docs/usage.md).
 
 The profiler is a thin, standalone collector with no external dependencies. It is inspired by the [Symfony Profiler](https://symfony.com/doc/current/profiler.html) and by some of the metrics the [TYPO3 Admin Panel](https://docs.typo3.org/c/typo3/cms-adminpanel/main/en-us/) surfaces, but records them as compact, machine-readable JSON instead of an interactive panel.
 
@@ -25,7 +25,7 @@ The profiler is a thin, standalone collector with no external dependencies. It i
 
 - **Timing and memory**: wall-clock and SQL timing, peak memory usage, included PHP file count
 - **Query analysis**: full query count, top slow queries, and [N+1 duplicate detection](docs/configuration.md)
-- **Outgoing HTTP client calls**: count, total time, and the slowest requests, for Guzzle and [Symfony HttpClient](docs/profile-format.md#symfony-httpclient)
+- **Outgoing HTTP client calls**: count, total time, and the slowest requests, for Guzzle and [Symfony HttpClient](docs/reference/profile-format.md#symfony-httpclient)
 - **Cache state**: hit/miss with disabled reasons
 - **Log activity**: count by level and the noisiest components
 - **Optional query tracing**: call-site origin (`Class::method (file:line)`) for every flagged query, see [Configuration](docs/configuration.md)
@@ -74,7 +74,7 @@ Start it up in a `Development` context (no configuration needed) and every reque
 }
 ```
 
-That's the gist. The full artifact also carries cache state, memory usage, PHP include count, N+1 duplicate-query detection, log activity, and optional PSR-14 event timing. See [Profile Format](docs/profile-format.md) for the complete schema.
+That's the gist. The full artifact also carries cache state, memory usage, PHP include count, N+1 duplicate-query detection, log activity, and optional PSR-14 event timing. See [Profile Format](docs/reference/profile-format.md) for the complete schema.
 
 ## 🔗 Related
 
@@ -84,11 +84,11 @@ That's the gist. The full artifact also carries cache state, memory usage, PHP i
 
 | Topic | What's inside |
 |-------|---------------|
-| [Activation](docs/activation.md) | Development context, forcing it elsewhere via an env var, the `profiler:activate` CLI toggle, and the HTTP header trigger for per-request correlation |
+| [Activation](docs/usage.md) | Development context, forcing it elsewhere via an env var, the `profiler:activate` CLI toggle, and the HTTP header trigger for per-request correlation |
 | [Configuration](docs/configuration.md) | Sampling threshold, retention, query tracing, and PSR-14 event timing |
-| [Profile Format](docs/profile-format.md) | The full JSON schema, provenance metadata, and the `ProfileReader` read API |
-| [Compare](docs/compare.md) | `profiler:compare`: diff two profiles, with text and JSON output |
-| [Budgets](docs/budgets.md) | `profiler:check`: check profiles against performance budgets and fail CI on violations, with a Playwright example |
+| [Profile Format](docs/reference/profile-format.md) | The full JSON schema, provenance metadata, and the `ProfileReader` read API |
+| [Compare](docs/reference/commands.md) | `profiler:compare`: diff two profiles, with text and JSON output |
+| [Budgets](docs/reference/budget-file.md) | `profiler:check`: check profiles against performance budgets and fail CI on violations, with a Playwright example |
 
 ## 🧑‍💻 Contributing
 
