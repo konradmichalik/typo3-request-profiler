@@ -101,8 +101,11 @@ The `Tests/Acceptance/Fixtures/packages/sitepackage` package contains a delibera
 
 ## Submit a pull request
 
-After completing your work, **open a pull request** and provide a description of your changes. Ideally, your PR should reference an issue that explains the problem you are addressing.
+1. Fork the repository and create a feature branch from `main`.
+1. Make your changes and ensure all linters and tests pass.
+1. Use descriptive commit messages following the conventional commits format: `<type>: <description>` (e.g. `feat: add Redis section`, `fix: mask userinfo in outgoing URLs`).
+1. **Open a pull request** and describe your changes. Ideally, it references an issue that explains the problem you are addressing.
 
-All mentioned code quality tools will run automatically on every pull request. For more details, see the relevant [workflows][1].
+When behaviour changes, update the affected [documentation](docs/README.md) in the same pull request.
 
-[1]: .github/workflows
+All mentioned code quality tools run automatically on every pull request, see the [workflows](.github/workflows).

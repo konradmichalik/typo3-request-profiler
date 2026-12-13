@@ -1,11 +1,10 @@
 # Documentation
 
-Documentation for the TYPO3 extension `typo3_request_profiler`.
+A dev-only profiler that writes one JSON profile per TYPO3 frontend request. Start with [Usage](usage.md).
 
-| Topic | What's inside |
-|-------|---------------|
-| [Activation](usage.md) | Development context, forcing it elsewhere via an env var, the `profiler:activate` CLI toggle, and the HTTP header trigger for per-request correlation |
-| [Configuration](configuration.md) | Sampling threshold, retention, query tracing, and PSR-14 event timing |
-| [Profile Format](reference/profile-format.md) | The full JSON schema, provenance metadata, and the `ProfileReader` read API |
-| [Compare](reference/commands.md) | `profiler:compare`: diff two profiles, with text and JSON output |
-| [Budgets](reference/budget-file.md) | `profiler:check`: check profiles against performance budgets and fail CI on violations, with a Playwright example |
+| Chapter | What's inside |
+| --- | --- |
+| [Usage](usage.md) | Turn profiling on in and outside Development, get the profile of one request, compare profiles, fail CI on a budget, record Symfony HttpClient calls |
+| [Configuration](configuration.md) | The nine environment variables: activation, header secret, sampling, retention, tracing, event timing, budget file |
+| [Reference](reference.md) | [Commands](reference/commands.md), [Profile format](reference/profile-format.md), [Budget file](reference/budget-file.md) |
+| [Background](background.md) | How activation is decided, page cache hits, when Symfony HttpClient calls are recorded |

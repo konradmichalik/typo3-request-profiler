@@ -18,9 +18,9 @@ Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler
 - `Classes/Profiling/`: profile reader and writer, URL sanitizing, `ProfileResolver` (token or file path to profile)
 - `Classes/Profiling/Budget/`: budget file loader and evaluator behind `profiler:check`
 - `Classes/Profiling/Collector/`, `Instrumentation/` (Doctrine, Http, Log), `Section/`: data collection and profile sections
-- `Classes/Configuration.php`: extension configuration
+- `Classes/Configuration.php`: settings read from the `TYPO3_REQUEST_PROFILER_*` environment variables
 - `Configuration/`: TYPO3 configuration
-- `docs/`: `activation.md`, `configuration.md`, `profile-format.md`, `compare.md`, `budgets.md`
+- `docs/`: user documentation, indexed by `docs/README.md`
 - `Tests/Unit/`, `Tests/Functional/`: PHPUnit tests
 - `Tests/Acceptance/Fixtures/`: fixtures, including a sitepackage with a deliberate N+1 demo page
 - `.ddev/`: managed by the DDEV add-on `konradmichalik/ddev-typo3-multi-version-extension`, never edited by hand. `config.yaml` is the project's own (pcov, profiler environment)
@@ -71,4 +71,5 @@ CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.g
 - Branch from `main`, open a pull request
 - Commit format: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci
 - The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, `refactor`, `test`, `ci` and `chore` are Changed. Other types end up in Other changes. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
+- A change to behaviour, an environment variable, a console command or the profile format updates the matching `docs/` chapter in the same pull request. New pages go into an existing chapter, never into a new top-level file
 - No co-author trailers
