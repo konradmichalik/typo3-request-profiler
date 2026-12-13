@@ -57,10 +57,10 @@ Every request writes a profile until the toggle expires. The toggle is a state f
 
 1. Open `var/log/profiles/eefe9195053a9.json`, or pass the token to the CLI or MCP tooling.
 
-The response is marked `Cache-Control: no-store`, so the header never ends up in a CDN or Varnish cache. The trigger works on top of any other activation, and it bypasses [`TYPO3_REQUEST_PROFILER_MIN_MS`](configuration.md#typo3_request_profiler_min_ms) for that one request.
+The response is marked `Cache-Control: no-store`, so the header never ends up in a CDN or Varnish cache. The trigger works on top of any other activation, and it bypasses [`TYPO3_REQUEST_PROFILER_MIN_MS`](configuration.md#typo3_request_profiler_min_ms) for that one request. A request that throws has no response and so no token header; its profile is still written, find it with [`ProfileReader::latest()`](reference/profile-format.md#reading-profiles).
 
 > [!IMPORTANT]
-> Outside Development, the trigger is **hard-disabled** unless `TYPO3_REQUEST_PROFILER_SECRET` has at least 32 characters (for example `openssl rand -hex 32`). A shorter secret counts as not configured and logs one warning per process, without the value. An invalid or missing token is indistinguishable from no header: no error, no hint, no response change, so the endpoint cannot be used to probe whether the feature or a valid token exists. Accept the trigger only over TLS; behind a reverse proxy this depends on correct `reverseProxySSL` and trusted-proxy configuration.
+> Outside Development, the trigger is **hard-disabled** unless [`TYPO3_REQUEST_PROFILER_SECRET`](configuration.md#typo3_request_profiler_secret) has at least 32 characters (for example `openssl rand -hex 32`). Accept the trigger only over TLS; behind a reverse proxy this depends on correct `reverseProxySSL` and trusted-proxy configuration.
 
 ## Compare two profiles
 
@@ -103,7 +103,7 @@ The output lists only the metrics and queries that changed. Profiles are pruned 
     vendor/bin/typo3 profiler:check eefe9195053a9 5c3287961ad2c
     ```
 
-The command exits with `1` when a profile is over budget, which fails the run. Raise `TYPO3_REQUEST_PROFILER_KEEP` when a run produces more profiles than that, or the tokens from the start of the run are gone when the check runs.
+The command exits with `1` when a profile is over budget, which fails the run. Raise [`TYPO3_REQUEST_PROFILER_KEEP`](configuration.md#typo3_request_profiler_keep) (default `50`) when a run produces more profiles than that, or the tokens from the start of the run are gone when the check runs.
 
 > [!TIP]
 > Gate on count budgets (`queries.count`, `duplicate_queries.max_count`, `http.count`, `log.by_level.error`). They are deterministic for a page and a data set. Millisecond budgets (`*_ms`) depend on the machine and fluctuate in CI, so use generous limits or leave them out of a gating run.

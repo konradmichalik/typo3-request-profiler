@@ -4,20 +4,22 @@ How the profiler decides whether a request is profiled, and what a profile can a
 
 ## How activation is decided
 
-There are four ways to turn profiling on, checked cheapest first for every request. [`TYPO3_REQUEST_PROFILER=0`](configuration.md#typo3_request_profiler) is a kill switch that wins over all of them.
+There are four ways to turn profiling on. For every request the middleware checks them in the order below and stops at the first match, which also sets `meta.activationMode`. [`TYPO3_REQUEST_PROFILER=0`](configuration.md#typo3_request_profiler) is a kill switch checked before all of them.
 
-| # | Mechanism | Scope | Needs a cache flush |
+| Order | Mechanism | Scope | `activationMode` |
 | --- | --- | --- | --- |
-| 1 | [Development context](usage.md#profile-every-request-in-development) | Every request, always | No |
-| 2 | [`TYPO3_REQUEST_PROFILER_FORCE`](usage.md#profile-outside-development) | Every request on that instance | No |
-| 3 | [Temporary toggle](usage.md#profile-for-a-limited-time) | Every request, until expiry | No |
-| 4 | [HTTP header trigger](usage.md#profile-one-request-and-get-its-artifact) | A single request | No |
+| 1 | [Temporary toggle](usage.md#profile-for-a-limited-time) | Every request, until expiry | `stateFile` |
+| 2 | [Development context](usage.md#profile-every-request-in-development) | Every request, always | `context` |
+| 2 | [`TYPO3_REQUEST_PROFILER_FORCE`](usage.md#profile-outside-development) | Every request on that instance | `context` |
+| 3 | [HTTP header trigger](usage.md#profile-one-request-and-get-its-artifact) | A single request | `header` |
+
+So an active toggle records `stateFile` even in Development, and a forced profile on staging records `context` like Development does: `meta.applicationContext` tells the two apart. The mode does not record whether the header was also sent; a valid header still returns the token and bypasses sampling on any activated request.
 
 Query and log instrumentation is wired up unconditionally at bootstrap, as a cheap in-memory append per request. That is why none of the four mechanisms needs a cache flush to take effect.
 
 The temporary toggle follows the topology of `var/log`. If it is node-local, `profiler:activate` only affects the node it runs on. If `var/` is shared across a multi-node setup, the toggle applies to every node reading that state file, so plan its scope accordingly.
 
-The `meta.activationMode` field of a profile records why profiling was active: `context`, `stateFile` or `header`. It does not record whether the header trigger was also sent.
+PSR-14 event timing is the exception to the per-request decision. Activation is decided in the middleware, after the first events are dispatched, so [`TYPO3_REQUEST_PROFILER_EVENTS`](configuration.md#typo3_request_profiler_events) wraps the dispatcher for every request while it is set. Every request pays for the timing, but only activated requests write a profile. The flag works with every mechanism above, also outside Development.
 
 ## Page cache hits
 

@@ -13,12 +13,12 @@ Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler
 ## Structure
 
 - `Classes/Activation/`: activation mode and state handling
-- `Classes/Command/`: activate and deactivate console commands
+- `Classes/Command/`: the four `profiler:*` console commands
 - `Classes/Middleware/PerformanceProfilerMiddleware.php`: frontend middleware entry point
 - `Classes/Profiling/`: profile reader and writer, URL sanitizing, `ProfileResolver` (token or file path to profile)
 - `Classes/Profiling/Budget/`: budget file loader and evaluator behind `profiler:check`
 - `Classes/Profiling/Collector/`, `Instrumentation/` (Doctrine, Http, Log), `Section/`: data collection and profile sections
-- `Classes/Configuration.php`: settings read from the `TYPO3_REQUEST_PROFILER_*` environment variables
+- `Classes/Configuration.php`: Development/FORCE switch, budget file path, env flag helper and the bootstrap registration of the instrumentation. Other env vars are read where they are used
 - `Configuration/`: TYPO3 configuration
 - `docs/`: user documentation, indexed by `docs/README.md`
 - `Tests/Unit/`, `Tests/Functional/`: PHPUnit tests

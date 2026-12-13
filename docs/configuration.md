@@ -7,7 +7,7 @@ Every setting is an environment variable. Nothing goes into extension configurat
 | [`TYPO3_REQUEST_PROFILER`](#typo3_request_profiler) | on | `0` turns profiling off, over every other mechanism |
 | [`TYPO3_REQUEST_PROFILER_FORCE`](#typo3_request_profiler_force) | off | `1` profiles every request outside Development |
 | [`TYPO3_REQUEST_PROFILER_SECRET`](#typo3_request_profiler_secret) | unset | Token for the header trigger outside Development |
-| [`TYPO3_REQUEST_PROFILER_MIN_MS`](#typo3_request_profiler_min_ms) | `0` | Minimum request time for a profile to be written |
+| [`TYPO3_REQUEST_PROFILER_MIN_MS`](#typo3_request_profiler_min_ms) | `0` | Minimum request time in milliseconds for a profile to be written |
 | [`TYPO3_REQUEST_PROFILER_KEEP`](#typo3_request_profiler_keep) | `50` | Number of newest profiles kept |
 | [`TYPO3_REQUEST_PROFILER_MAX_AGE_S`](#typo3_request_profiler_max_age_s) | off | Maximum age of a profile in seconds |
 | [`TYPO3_REQUEST_PROFILER_TRACE`](#typo3_request_profiler_trace) | off | `1` records the call site of every flagged query |
@@ -16,7 +16,7 @@ Every setting is an environment variable. Nothing goes into extension configurat
 
 ## `TYPO3_REQUEST_PROFILER`
 
-Set to `0` to disable profiling for a request or process. This is the kill switch: it wins over the Development context, `TYPO3_REQUEST_PROFILER_FORCE`, the temporary toggle and the header trigger.
+Set to `0` to disable profiling for a request or process. This is the kill switch: it wins over every [activation mechanism](background.md#how-activation-is-decided).
 
 ```bash
 TYPO3_REQUEST_PROFILER=0
@@ -32,7 +32,9 @@ TYPO3_REQUEST_PROFILER_FORCE=1
 
 ## `TYPO3_REQUEST_PROFILER_SECRET`
 
-Shared secret for the `Typo3-Profiler` header outside Development, at least 32 characters. Provision it as an environment variable, never as persisted extension configuration. A shorter secret counts as not configured, see [Profile one request](usage.md#profile-one-request-and-get-its-artifact).
+Shared secret for the `Typo3-Profiler` header outside Development, at least 32 characters. Provision it as an environment variable, never as persisted extension configuration.
+
+A shorter secret counts as not configured and logs one warning per process, without the value. An invalid or missing token is indistinguishable from no header: no error, no hint, no response change, so the endpoint cannot be used to probe whether the feature or a valid token exists.
 
 ```bash
 TYPO3_REQUEST_PROFILER_SECRET=$(openssl rand -hex 32)
@@ -40,7 +42,7 @@ TYPO3_REQUEST_PROFILER_SECRET=$(openssl rand -hex 32)
 
 ## `TYPO3_REQUEST_PROFILER_MIN_MS`
 
-Only persist requests whose total time exceeds this threshold in milliseconds. The header trigger bypasses it for its request.
+Only persist requests whose total time is at or above this threshold in milliseconds. The header trigger bypasses it for its request, and a request that throws is always written.
 
 ```bash
 TYPO3_REQUEST_PROFILER_MIN_MS=200
@@ -82,7 +84,7 @@ TYPO3_REQUEST_PROFILER_EVENTS=1
 ```
 
 > [!TIP]
-> The flag wraps the core PSR-14 dispatcher and measures every dispatched event. Dispatch happens very often, so the timing is opt-in; when off, events are dispatched without any measurement and the `events` section is omitted. The flag is the only gate for the timing itself, so it also works outside Development with the temporary toggle, the header trigger or `TYPO3_REQUEST_PROFILER_FORCE=1`. Activation is decided per request in the middleware, after the first events are dispatched. So on an instance where the flag stays set, every request pays for the timing, but only activated requests write a profile.
+> The flag wraps the core PSR-14 dispatcher and measures every dispatched event, which happens very often; when off, events are dispatched without any measurement. While it is set, every request pays for the timing, also the ones that write no profile, see [How activation is decided](background.md#how-activation-is-decided).
 
 ## `TYPO3_REQUEST_PROFILER_BUDGETS`
 

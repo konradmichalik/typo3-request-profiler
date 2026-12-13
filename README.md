@@ -59,7 +59,7 @@ Download the zip file from [TYPO3 extension repository (TER)](https://extensions
 
 ## 🚀 Quick start
 
-Start it up in a `Development` context (no configuration needed) and every request writes a compact JSON profile to `var/log/profiles/{request_id}.json`:
+Start it up in a `Development` context (no configuration needed) and every request writes a profile like this:
 
 ```json
 {
@@ -76,7 +76,7 @@ Start it up in a `Development` context (no configuration needed) and every reque
 }
 ```
 
-That's the gist. The full artifact also carries cache state, memory usage, PHP include count, N+1 duplicate-query detection, log activity, and optional PSR-14 event timing. See [Profile format](docs/reference/profile-format.md) for the complete schema.
+The full artifact carries more sections, see [Profile format](docs/reference/profile-format.md).
 
 ## 🔗 Related
 
@@ -86,10 +86,10 @@ That's the gist. The full artifact also carries cache state, memory usage, PHP i
 
 | Chapter | What's inside |
 | --- | --- |
-| [Usage](docs/usage.md) | Turn profiling on, get the profile of one request, compare profiles, fail CI on a budget |
-| [Configuration](docs/configuration.md) | The environment variables for activation, sampling, retention, tracing and event timing |
-| [Reference](docs/reference.md) | Console commands, profile format, budget file |
-| [Background](docs/background.md) | How activation is decided, page cache hits, Symfony HttpClient recording |
+| [Usage](docs/usage.md) | Turn profiling on in and outside Development, get the profile of one request, compare profiles, fail CI on a budget, record Symfony HttpClient calls |
+| [Configuration](docs/configuration.md) | The environment variables: activation, header secret, sampling, retention, tracing, event timing, budget file |
+| [Reference](docs/reference.md) | [Commands](docs/reference/commands.md), [Profile format](docs/reference/profile-format.md), [Budget file](docs/reference/budget-file.md) |
+| [Background](docs/background.md) | How activation is decided, page cache hits, when Symfony HttpClient calls are recorded |
 
 ## 🧑‍💻 Contributing
 

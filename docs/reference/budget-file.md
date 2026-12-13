@@ -2,7 +2,7 @@
 
 # Budget file
 
-The JSON file that [`profiler:check`](commands.md#profilercheck) reads its limits from. Point [`TYPO3_REQUEST_PROFILER_BUDGETS`](../configuration.md#typo3_request_profiler_budgets) at it: an absolute path, or a path relative to the TYPO3 project path.
+The JSON file that [`profiler:check`](commands.md#profilercheck) reads its limits from. [`TYPO3_REQUEST_PROFILER_BUDGETS`](../configuration.md#typo3_request_profiler_budgets) points at it.
 
 ```json
 {
@@ -35,7 +35,7 @@ A value passes when it does not exceed its limit. Limits are non-negative number
 | `memory.peak_pct` | `memory.peak_pct` | Absent when `memory_limit` is unlimited |
 | `log.by_level.error` | `log.by_level.error` | `0` when nothing was logged at `error`. Other levels are not budgeted |
 
-A key that the profile cannot measure (`timing`, `memory.peak_mb` or `memory.peak_pct` missing) is reported as `n/a` and never counts as met.
+A key that the profile cannot measure (`timing`, `memory.peak_mb` or `memory.peak_pct` missing) is reported as `n/a`. It is shown in the output but does not fail the check or change the exit code.
 
 ## Matching pages
 
@@ -43,8 +43,8 @@ A key that the profile cannot measure (`timing`, `memory.peak_mb` or `memory.pea
 
 | Rule | Behaviour |
 | --- | --- |
-| `path` | The URL path of the profile, compared exactly: `/news` does not match `/news/`. Query values are masked in the artifact anyway, so the query string is not part of the match |
-| `page_id` | `page.id` of the profile. It is only as stable across environments as the database is |
+| `path` | Starts with `/`. The URL path of the profile, compared exactly: `/news` does not match `/news/`. Query values are masked in the artifact anyway, so the query string is not part of the match |
+| `page_id` | An integer, `page.id` of the profile. It is only as stable across environments as the database is |
 | Both in one `match` | Both need to fit |
 | Several matching entries | They apply in file order, so a later entry wins |
 
@@ -52,11 +52,13 @@ A key that the profile cannot measure (`timing`, `memory.peak_mb` or `memory.pea
 
 A typo must never silently disable a budget. These end the run with exit code `2`:
 
-- an unknown budget key; the message lists the valid keys
+- an unreadable file, invalid JSON, or a document that is not a JSON object
 - an unknown key at the top level or in a `match`
+- an unknown budget key; the message lists the valid keys
 - a limit that is not a non-negative number
-- an unreadable file
+- `pages` that is not a list, or an entry without a `match` and a `budgets` object
+- a `match` without `path` or `page_id`, a `path` not starting with `/`, or a `page_id` that is not an integer
 
 ## PHP API
 
-The same evaluation is available in PHP as `KonradMichalik\Typo3RequestProfiler\Profiling\Budget\BudgetEvaluator::report($profiles, $budgets)`, with `BudgetLoader::load($file)` for the budget file.
+The same evaluation is available in PHP through the instance methods `KonradMichalik\Typo3RequestProfiler\Profiling\Budget\BudgetEvaluator->report($profiles, $budgets)` and `BudgetLoader->load($file)` for the budget file.

@@ -101,7 +101,7 @@ The `Tests/Acceptance/Fixtures/packages/sitepackage` package contains a delibera
 
 ## Submit a pull request
 
-1. Fork the repository and create a feature branch from `main`.
+1. Create a feature branch from `main`.
 1. Make your changes and ensure all linters and tests pass.
 1. Use descriptive commit messages following the conventional commits format: `<type>: <description>` (e.g. `feat: add Redis section`, `fix: mask userinfo in outgoing URLs`).
 1. **Open a pull request** and describe your changes. Ideally, it references an issue that explains the problem you are addressing.

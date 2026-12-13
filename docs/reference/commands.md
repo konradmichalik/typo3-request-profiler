@@ -24,7 +24,7 @@ vendor/bin/typo3 profiler:activate --duration=1h
 Profiling activated until 2026-12-13T13:30:37+01:00 (3600 seconds).
 ```
 
-The toggle writes `var/log/profiler-activation-state.json` with the expiry timestamp. An expired, missing or unreadable state file counts as inactive.
+The toggle writes `var/log/profiler-activation-state.json` with the expiry timestamp. An expired, missing or unreadable state file counts as inactive. The command exits with `1` on an invalid duration or when the state file cannot be written.
 
 ## `profiler:deactivate`
 
@@ -37,6 +37,8 @@ vendor/bin/typo3 profiler:deactivate
 ```text
 Profiling deactivated.
 ```
+
+The command exits with `1` when the state file cannot be removed.
 
 ## `profiler:compare`
 
@@ -159,7 +161,7 @@ A comparison never fails because of its content. Problems are reported in `warni
 
 </details>
 
-The same comparison is available in PHP as `KonradMichalik\Typo3RequestProfiler\Profiling\ProfileComparer::compare($base, $head, $baseLabel, $headLabel)`. It takes two decoded profiles and returns this structure as an array.
+The same comparison is available in PHP through the instance method `KonradMichalik\Typo3RequestProfiler\Profiling\ProfileComparer->compare($base, $head, $baseLabel, $headLabel)`. It takes two decoded profiles and returns this structure as an array.
 
 ### Exit codes
 
@@ -215,6 +217,7 @@ vendor/bin/typo3 profiler:check eefe9195053a9 a55cc00bcba0e
 | `schemaVersion` | Version of this output format, currently `1`. Independent of the profile `schemaVersion` |
 | `summary` | Counts of checked profiles by outcome |
 | `profiles[].reference` | The argument as given |
+| `profiles[].token`, `profiles[].path` | Token and URL path of the resolved profile |
 | `profiles[].status` | `ok`, `violation` or `skipped` |
 | `profiles[].notices` | List of strings, see above |
 | `profiles[].checks[]` | One entry per applicable budget. `status` is `ok`, `fail` or `n/a` (`actual` is `null`). `sql` only on a failed `duplicate_queries.max_count` |
@@ -277,6 +280,6 @@ vendor/bin/typo3 profiler:check eefe9195053a9 a55cc00bcba0e
 
 | Code | Meaning |
 | --- | --- |
-| `0` | Everything is within budget, or only skipped. Also when no budgets are configured: the command prints `No budgets configured` and does not look at the profiles |
+| `0` | Everything is within budget, or only skipped. Also when no budgets are configured, or the budget file has empty `defaults` and `pages`: the command does not look at the profiles and prints `No budgets configured` in text output, an empty report in JSON |
 | `1` | At least one profile is over budget |
 | `2` | A token or file could not be resolved, the budget file is invalid or unreadable, or the `--format` is unknown |
