@@ -52,7 +52,7 @@ ddev composer test:coverage    # merged unit and functional coverage (pcov)
 
 Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment. Both PHPUnit configs register `konradmichalik/ttt` and fail on warnings and risky tests. Set global state (`$GLOBALS['TYPO3_CONF_VARS']`, TCA, environment variables, time) through ttt attributes, not by hand.
 
-CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies. It also runs CGL, a security workflow and OpenSSF Scorecard.
+CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies. It also runs CGL, the documentation check (`docs-check.yml`), a security workflow and OpenSSF Scorecard.
 
 ## Code style and static analysis
 
