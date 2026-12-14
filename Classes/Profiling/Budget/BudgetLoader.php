@@ -53,8 +53,8 @@ final readonly class BudgetLoader
         }
 
         return [
-            'defaults' => $this->limits($document['defaults'] ?? [], 'defaults'),
-            'pages' => $this->pages($document['pages'] ?? []),
+            'defaults' => $this->limits(array_key_exists('defaults', $document) ? $document['defaults'] : [], 'defaults'),
+            'pages' => $this->pages(array_key_exists('pages', $document) ? $document['pages'] : []),
         ];
     }
 
