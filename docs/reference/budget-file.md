@@ -52,11 +52,11 @@ A key that the profile cannot measure (`timing`, `memory.peak_mb` or `memory.pea
 
 A typo must never silently disable a budget. These end the run with exit code `2`:
 
-- an unreadable file, invalid JSON, or a document that is not a JSON object
+- an unreadable file, invalid JSON, or a document that is not a JSON object (`{}` and `[]` count as an empty document)
 - an unknown key at the top level or in a `match`
 - an unknown budget key; the message lists the valid keys
 - a limit that is not a non-negative number
-- `pages` that is not a list, or an entry without a `match` and a `budgets` object
+- `defaults` that is not an object, `pages` that is not a list (`null` included), or an entry without a `match` and a `budgets` object
 - a `match` without `path` or `page_id`, a `path` not starting with `/`, or a `page_id` that is not an integer
 
 ## PHP API
