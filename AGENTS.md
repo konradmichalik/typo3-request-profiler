@@ -54,6 +54,8 @@ Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environme
 
 CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies. It also runs CGL, a security workflow and OpenSSF Scorecard.
 
+Translation files and keys are checked by `ddev composer lint:translations` (`move-elevator/typo3-translation-validator`, validation errors, orphans and missing references fail the run). The validator is not in `composer.json`: `.github/workflows/translations.yml` calls the reusable translations workflow, which installs it in CI. Locally add it first with `ddev composer config allow-plugins.move-elevator/composer-translation-validator true` and `ddev composer require --dev move-elevator/typo3-translation-validator`, and restore `composer.json` and `composer.lock` afterwards.
+
 ## Code style and static analysis
 
 - `declare(strict_types=1)` in every PHP file, `final readonly` where sensible
