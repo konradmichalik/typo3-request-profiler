@@ -4,7 +4,7 @@ Guidance for coding agents working in this repository.
 
 ## Project overview
 
-Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler`). It instruments live frontend requests and writes one compact JSON profile per request (SQL queries, N+1 patterns, cache state, timing) to `var/log/profiles/{request_id}.json`. Active by default only in the Development context, see `docs/activation.md`.
+Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler`). It instruments live frontend requests and writes one compact JSON profile per request (SQL queries, N+1 patterns, cache state, timing) to `var/log/profiles/{request_id}.json`. Active by default only in the Development context, see `docs/usage.md`.
 
 - Extension key: `typo3_request_profiler`
 - Namespace: `KonradMichalik\Typo3RequestProfiler\`
@@ -13,14 +13,14 @@ Dev-only TYPO3 frontend request profiler (`konradmichalik/typo3-request-profiler
 ## Structure
 
 - `Classes/Activation/`: activation mode and state handling
-- `Classes/Command/`: activate and deactivate console commands
+- `Classes/Command/`: the four `profiler:*` console commands
 - `Classes/Middleware/PerformanceProfilerMiddleware.php`: frontend middleware entry point
 - `Classes/Profiling/`: profile reader and writer, URL sanitizing, `ProfileResolver` (token or file path to profile)
 - `Classes/Profiling/Budget/`: budget file loader and evaluator behind `profiler:check`
 - `Classes/Profiling/Collector/`, `Instrumentation/` (Doctrine, Http, Log), `Section/`: data collection and profile sections
-- `Classes/Configuration.php`: extension configuration
+- `Classes/Configuration.php`: Development/FORCE switch, budget file path, env flag helper and the bootstrap registration of the instrumentation. Other env vars are read where they are used
 - `Configuration/`: TYPO3 configuration
-- `docs/`: `activation.md`, `configuration.md`, `profile-format.md`, `compare.md`, `budgets.md`
+- `docs/`: user documentation, indexed by `docs/README.md`
 - `Tests/Unit/`, `Tests/Functional/`: PHPUnit tests
 - `Tests/Acceptance/Fixtures/`: fixtures, including a sitepackage with a deliberate N+1 demo page
 - `.ddev/`: managed by the DDEV add-on `konradmichalik/ddev-typo3-multi-version-extension`, never edited by hand. `config.yaml` is the project's own (pcov, profiler environment)
@@ -52,7 +52,7 @@ ddev composer test:coverage    # merged unit and functional coverage (pcov)
 
 Functional tests use SQLite unless `typo3DatabaseDriver` is set in the environment. Both PHPUnit configs register `konradmichalik/ttt` and fail on warnings and risky tests. Set global state (`$GLOBALS['TYPO3_CONF_VARS']`, TCA, environment variables, time) through ttt attributes, not by hand.
 
-CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies. It also runs CGL, a security workflow and OpenSSF Scorecard.
+CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.github/workflows/tests.yml`, with highest and lowest dependencies. It also runs CGL, the documentation check (`docs-check.yml`), a security workflow and OpenSSF Scorecard.
 
 ## Code style and static analysis
 
@@ -71,4 +71,5 @@ CI runs the reusable `tests-typo3` workflow on the PHP and TYPO3 versions in `.g
 - Branch from `main`, open a pull request
 - Commit format: `<type>: <description>` with type one of feat, fix, refactor, docs, test, chore, perf, ci
 - The type is mandatory on commits and on PR titles. `.github/workflows/pr-labels.yml` turns it into a label and `.github/release.yml` sorts the generated release notes by it: `feat` and `perf` are Improved, `fix` is Fixed, `docs` is Documentation, `chore(deps)` is Dependencies, `refactor`, `test`, `ci` and `chore` are Changed. Other types end up in Other changes. The scope `security` (`fix(security):`) marks a security fix, a `!` (`feat!:`) a breaking change
+- A change to behaviour, an environment variable, a console command or the profile format updates the matching `docs/` chapter in the same pull request. New pages go into an existing chapter, never into a new top-level file
 - No co-author trailers

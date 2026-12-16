@@ -120,6 +120,8 @@ final class BudgetLoaderTest extends TestCase
         yield 'negative limit' => ['{"defaults": {"queries.count": -1}}', 'must be a non-negative number'];
         yield 'bool limit' => ['{"defaults": {"queries.count": true}}', 'must be a non-negative number'];
         yield 'defaults is a list' => ['{"defaults": [1]}', '"defaults" must be a JSON object'];
+        yield 'defaults is null' => ['{"defaults": null}', '"defaults" must be a JSON object'];
+        yield 'pages is null' => ['{"pages": null}', '"pages" must be a list'];
         yield 'pages is an object' => ['{"pages": {"a": 1}}', '"pages" must be a list'];
         yield 'page without match' => ['{"pages": [{"budgets": {"queries.count": 1}}]}', 'needs a "match" object'];
         yield 'match without criteria' => ['{"pages": [{"match": {}, "budgets": {"queries.count": 1}}]}', 'path or page_id'];
