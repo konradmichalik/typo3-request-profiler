@@ -131,7 +131,7 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
 
         $file = Environment::getVarPath().'/log/profiles/'.$requestId.'.json';
         self::assertFileExists($file);
-        $events = self::arrayAt(self::decodeJson((string) file_get_contents($file)), 'events');
+        $events = self::arrayAt(self::decodeJsonArray((string) file_get_contents($file)), 'events');
         self::assertSame(1, $events['count']);
         self::assertSame(stdClass::class, self::arrayAt($events, 'top', 0)['event']);
     }
@@ -218,7 +218,7 @@ final class PerformanceProfilerMiddlewareTest extends FunctionalTestCase
 
         $file = Environment::getVarPath().'/log/profiles/'.$requestId.'.json';
         self::assertFileExists($file);
-        $profile = self::decodeJson((string) file_get_contents($file));
+        $profile = self::decodeJsonArray((string) file_get_contents($file));
         self::assertArrayNotHasKey('status', $profile);
         $exception = self::arrayAt($profile, 'exception');
         self::assertSame(RuntimeException::class, $exception['class']);

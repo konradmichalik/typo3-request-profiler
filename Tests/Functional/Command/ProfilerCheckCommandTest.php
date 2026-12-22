@@ -200,7 +200,7 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
         $exitCode = $tester->execute(['profiles' => ['overtoken'], '--format' => 'json']);
 
         self::assertSame(1, $exitCode);
-        $result = self::decodeJson($tester->getDisplay());
+        $result = self::decodeJsonArray($tester->getDisplay());
         self::assertSame(1, $result['schemaVersion']);
         self::assertSame(['profiles' => 1, 'within_budget' => 0, 'over_budget' => 1, 'skipped' => 0], $result['summary']);
         $profile = self::arrayAt($result, 'profiles', 0);
@@ -217,7 +217,7 @@ final class ProfilerCheckCommandTest extends FunctionalTestCase
         $exitCode = $tester->execute(['profiles' => ['x'], '--format' => 'json']);
 
         self::assertSame(0, $exitCode);
-        self::assertSame(0, self::arrayAt(self::decodeJson($tester->getDisplay()), 'summary')['profiles']);
+        self::assertSame(0, self::arrayAt(self::decodeJsonArray($tester->getDisplay()), 'summary')['profiles']);
     }
 
     #[Test]

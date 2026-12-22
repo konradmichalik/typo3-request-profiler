@@ -369,6 +369,6 @@ final class ProfileWriterTest extends FunctionalTestCase
         $file = Environment::getVarPath().'/log/profiles/'.$token.'.json';
         self::assertFileExists($file);
 
-        return self::decodeJson((string) file_get_contents($file));
+        return self::decodeJsonArray((string) file_get_contents($file));
     }
 }
