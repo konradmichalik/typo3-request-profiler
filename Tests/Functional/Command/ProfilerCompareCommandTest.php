@@ -58,7 +58,7 @@ final class ProfilerCompareCommandTest extends FunctionalTestCase
         $exitCode = $tester->execute(['base' => 'basetoken', 'head' => 'head-token_2', '--format' => 'json']);
 
         self::assertSame(0, $exitCode);
-        $result = self::decodeJson($tester->getDisplay());
+        $result = self::decodeJsonArray($tester->getDisplay());
         self::assertSame(1, $result['schemaVersion']);
         self::assertSame('basetoken', $result['base']);
         self::assertSame('head-token_2', $result['head']);
@@ -79,7 +79,7 @@ final class ProfilerCompareCommandTest extends FunctionalTestCase
         $exitCode = $tester->execute(['base' => $file, 'head' => 'basetoken', '--format' => 'json']);
 
         self::assertSame(0, $exitCode);
-        $result = self::decodeJson($tester->getDisplay());
+        $result = self::decodeJsonArray($tester->getDisplay());
         self::assertSame($file, $result['base']);
         self::assertSame(0, self::arrayAt($result, 'metrics', 'queries.count')['delta']);
     }

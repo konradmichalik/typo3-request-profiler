@@ -23,7 +23,7 @@ trait JsonArrayTrait
     /**
      * @return array<array-key, mixed>
      */
-    private static function decodeJson(string $json): array
+    private static function decodeJsonArray(string $json): array
     {
         $decoded = json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
         self::assertIsArray($decoded);
