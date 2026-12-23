@@ -83,6 +83,12 @@
 			"@cgl install"
 		],
 		"cgl": "@composer -d Tests/CGL --",
+		"lint:translations": [
+			"@lint:translations:validate",
+			"@lint:translations:orphans"
+		],
+		"lint:translations:orphans": "typo3 translations:orphans typo3_request_profiler --include-missing --fail-on=any",
+		"lint:translations:validate": "typo3 translations:validate typo3_request_profiler --fail-on=error",
 		"test": [
 			"@test:unit",
 			"@test:functional"
